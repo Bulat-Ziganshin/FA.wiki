@@ -2,19 +2,19 @@ FA reads configuration information only from FA.INI (unlike ARC.EXE that reads a
 
 FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides examples of defining options in Lua.
 
-Any Lua code is executed at the program start and has access to the following resources:
+## What you can do with Lua code
 
-* all built-in Lua functions plus a few functions defined in the builtin config file
-* read-write access to values of cmd/arcname/filenames/options as pseudo-fields of structure `command`
-* read-write access to values of options defined by the Lua code as the fields of `optvalue` table
-* functions that allow to define new options and modify/delete existing ones
-* functions that allow to define event handlers executed at program start, end of command execution and so on
+Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
 
-## What you can do by Lua code
+* all built-in Lua functions plus a few functions defined by the builtin Lua code
+* read-write access to values of cmd, arcname, filenames and C++ options as pseudo-fields of the `command` table
+* read-write access to values of Lua options as fields of the `optvalue` table
+
+"C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
 You can use Lua code for two things:
 * define event handlers that will be raised on various events
-* define new options or modify/remove existing ones
+* define new options and modify/remove existing ones
 
 ### Defining event handlers
 
@@ -23,13 +23,13 @@ You can define handlers for the following events (this list can be found in buil
 Example of event handler definition:
 
     onArchiveStart(function ()
-      print("Starting processing of "..command.arcname)
+      print("Started processing of "..command.arcname)
     end)
 
 
 ### High-level method of option definition
 
-There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is:
+There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by function call:
 
     AddOption(name, [priority,] prefixes, description, type, post_handler)
 
@@ -41,8 +41,7 @@ Example:
               OPTION_BYTES,  
               function(min_size) AddFileFilter('size>='..min_size) end)
 
-Name is the unique option identifier, any AddOption call using the same name will modify the option instead of defining new one. This way you can modify builtin options defined by the Lua and C++ code.
-
-Priority defines the order of option parsing, see below.
-
-Prefixes are displayed in the program help, and used by option parser
+Parameters description:
+* Name is the unique option identifier, any AddOption call using the same name will modify the option instead of defining new one. This way you can modify builtin options defined by the Lua and C++ code.
+* Priority defines the order of option parsing and may be omitted, see below.
+* Prefixes are displayed in the program help, and used by the option parser. The parser drops the capital letters and brackets from the prefixes, so for 'min_size' option it handles prefixes -sm, --min-size= and --SizeMore=. It checks if option being parsed is started from one of these prefixes, and in this case processes the remaining option text with parser defined by the option type.
