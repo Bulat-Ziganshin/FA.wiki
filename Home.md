@@ -11,11 +11,14 @@ Any Lua code is executed at the program start and has access to the following re
 * functions that allow to define event handlers executed at program start, end of command execution and so on
 
 ## What you can do by Lua code
-### Defining event handlers
 
 You can use Lua code for two things:
+* define event handlers that will be raised on various events
 * define new options or modify/remove existing ones
-* define event handlers that will be raised on various events: ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter
+
+### Defining event handlers
+
+You can define handlers for the following events (this list can be found in builtin Lua code displayed by `fa --print-config`): ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter, that are fired at various moments of program execution.
 
 Example of event handler definition:
 
