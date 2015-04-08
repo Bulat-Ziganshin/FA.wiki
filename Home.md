@@ -2,6 +2,7 @@ FA reads configuration information only from FA.INI (unlike ARC.EXE that reads a
 
 FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides examples of defining options in Lua.
 
+
 ## What you can do with Lua code
 
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
@@ -12,19 +13,27 @@ Lua code provided in config file is executed at the program start, right after e
 
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
-You can use Lua code for two things:
+You can use Lua code to:
 * define event handlers that will be raised on various events
 * define new options and modify/remove existing ones
+* remove options by executing `RemoveOption(name)`
+
 
 ### Defining event handlers
-
-You can define handlers for the following events (this list can be found in builtin Lua code displayed by `fa --print-config`): ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter, that are fired at various moments of program execution.
 
 Example of event handler definition:
 
     onArchiveStart(function ()
       print("Started processing of "..command.arcname)
     end)
+
+You can define handlers for the following events:
+* ProgramStart/ProgramDone - fired once at the start and end of program execution
+* CommandStart/CommandDone - fired for each command executed
+* ArchiveStart/ArchiveDone - fired for each archive processed
+* Option/PostOption - implements low-level option processing (see below)
+* FileFilter - low-level interface for filtering files to process
+* Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
 
 
 ### High-level way of option definition
