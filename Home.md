@@ -45,7 +45,7 @@ Options parameters description:
 * Name is the unique option identifier, any AddOption call using the same name will modify existing option instead of defining a new one. This way you can modify builtin options defined by the Lua and C++ code.
 * Priority defines the order of option parsing and may be omitted, see below.
 * Prefixes are displayed in the program help, and used by the option parser. The parser drops the capital letters and brackets from the prefixes, so for 'min_size' option it handles prefixes -sm, --min-size= and --SizeMore=. It checks if option being parsed is started from one of these prefixes, and in this case processes the remaining option text with parser defined by the option type.
-* Description is used only for the help screen. 
+* Description is used only for the program help. 
 * Type defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single string/number/boolean representing the last option value.
 * Post-processing handler is the function called after processing all input options, and only if this specific option was parsed. The option value (list of strings, string, number or `true`) is passed to the handler. If post-processing failed, the handler should return string describing the error.
 
