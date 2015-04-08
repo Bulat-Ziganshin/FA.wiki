@@ -6,3 +6,6 @@ Any Lua code is executed at the program start and has access to the following re
 
 * all built-in Lua functions plus a few functions defined in the builtin config file
 * read-write access to values of cmd/arcname/filenames/options as pseudo-fields of structure `command`
+* read-write access to values of options defined by the Lua code as the fields of `optvalue` table
+* functions that allow to define new options and modify/delete existing ones
+* functions that allow to define event handlers executed at program start, end of command execution and so on
