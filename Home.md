@@ -15,7 +15,7 @@ Lua code provided in config file is executed at the program start, right after e
 
 You can use Lua code to:
 * define event handlers that will be raised on various events
-* define new options and modify/remove existing ones
+* define new options and modify existing ones by calling `AddOption`
 * remove options by executing `RemoveOption(name)`
 
 
