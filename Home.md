@@ -29,7 +29,9 @@ Example of event handler definition:
 
 ### High-level method of option definition
 
-AddOption(name, [priority,] prefixes, description, type, post_handler)
+There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is:
+
+    AddOption(name, [priority,] prefixes, description, type, post_handler)
 
 Example: 
 
@@ -38,3 +40,9 @@ Example:
               'minimum filesize to process',
               OPTION_BYTES,  
               function(min_size) AddFileFilter('size>='..min_size) end)
+
+Name is the unique option identifier, any AddOption call using the same name will modify the option instead of defining new one. This way you can modify builtin options defined by the Lua and C++ code.
+
+Priority defines the order of option parsing, see below.
+
+Prefixes are displayed in the program help, and used by option parser
