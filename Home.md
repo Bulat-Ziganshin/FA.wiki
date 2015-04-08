@@ -1,3 +1,3 @@
-FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC*.INI files), that should be placed to the same directory as FA.EXE. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings "[Lua code*]"
+FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA.EXE. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings "[Lua code\*]".
 
-FA contains builtin configuration file that you can display with "fa --print-config". Its [Lua code] section provides examples of defining options on Lua
+FA contains builtin configuration file that you can display with "fa --print-config". Its [Lua code] section provides examples of defining options in Lua.
