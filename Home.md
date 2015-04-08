@@ -10,6 +10,20 @@ Any Lua code is executed at the program start and has access to the following re
 * functions that allow to define new options and modify/delete existing ones
 * functions that allow to define event handlers executed at program start, end of command execution and so on
 
+## What you can do by Lua code
+### Defining event handlers
+
+You can use Lua code for two things:
+* define new options or modify/remove existing ones
+* define event handlers that will be raised on various events: ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter
+
+Example of event handler definition:
+
+    onArchiveStart(function ()
+      print("Starting processing of "..command.arcname)
+    end)
+
+
 ### High-level method of option definition
 
 AddOption(name, [priority,] prefixes, description, type, post_handler)
