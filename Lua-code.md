@@ -4,8 +4,9 @@ FA contains builtin configuration file that you can display with `fa --print-con
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
-* [Manipulating program options](#options)  
+* [Handling program options](#options)  
   * [High-level way of option definition](#options-high)  
+  * [Mid-level way of option definition](#options-mid)  
 
 
 <a name="code"/>
@@ -76,18 +77,19 @@ post_handler: function() ... end
 ```
 
 Table fields has the following meaning:
-* `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead attempt to define option with the same name name will replace existing definition with the new one. This way you can modify or completely replace builtin options defined by the Lua and C++ code.
+* `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead attempt to define option with the same name will replace existing definition with the new one. This way you can modify or completely replace builtin options defined by the Lua and C++ code.
 * `priority` defines the order of option parsing, see below
 * `prefixes` are 1) displayed in the program help, and 2) used for option parsing, see below
 * `description` is only displayed in the program help 
 * `parser` is called to recognize the option data
-* `post_handler` is called after processing all options in the command line and usually perfroms actual work requested by the option
+* `post_handler` is called after processing all options in the command line and expected to perform actual work requested by the option
 
 If you know the option name, you can:
 * modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`
 * remove the option by calling `RemoveOption(name)`
 
 Here you can find [names of C++ options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-CPP-option-definitions) and  [names of builtin Lua options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions).
+
 
 <a name="options-high"/>
 ### High-level way of option definition
@@ -108,15 +110,50 @@ AddOption('min_size',
 
 Option `type` should be one of the following constants:
 * OPTION_BOOL - assigns `true` value to the option, parsing fails if any extra chars are passed after the option prefix
-* OPTION_STRING/OPTION_LIST - accepts any strings, OPTION_STRING assigns last passed string to the option, while OPTION_LIST builds list of all passed strings
+* OPTION_STRING/OPTION_LIST - accepts any string
 * OPTION_NUMBER - parses parameter as floating-point number, i.e. `1.5e6` is valid value
 * OPTION_POWER, OPTION_BYTES, OPTION_KILOBYTES, OPTION_MEGABYTES, OPTION_GIGABYTES and so on - parameter is parsed as size in bytes. It allows any floating-point number, optionally followed by any of ^, b, k, kb, m, mb... The suffix defines interpretation of the numeric part (`N^` means `pow(2,N)`). When suffix is omitted, it's determined from the option `type`
 
-`Type` defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single boolean/string/number representing the last option value. If option was not use at all, `optvalue[name]` will remain `nil`.
+`Type` defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single boolean/string/number representing the last option value. If option wasn't encountered in the command, `optvalue[name]` will remain `nil`.
 
-Post-processing handler is the function called after processing all input options, and only if this specific option was parsed. The option value `optvalue[name]` is passed to the handler. If post-processing failed, the handler should return string describing the error.
+Post-processing handler is the function called after processing all input options, and only if this specific option was encountered in the command. The option value `optvalue[name]` is passed to the handler. If post-processing failed, the handler should return string describing the error.
 
-### to edit...
+
+<a name="options-mid"/>
+### Mid-level way of option definition
+
+Mid-level way to define/modify option is implemented by the function call:
+
+    AddOption(name, [priority,] prefixes, description, parser, post_handler)
+
+Example: 
+
+```lua
+AddOption('min_size', 
+          '-smBYTES --min-size=BYTES --SizeMore=BYTES', 
+          'minimum filesize to process',
+          function(param)
+              local size = parse_mem(param,'b')
+              if size then
+                  min_size = size
+              else
+                  return 'cannot parse "'..param..'" as size'
+              end
+          end,
+          function() AddFileFilter('size>='..min_size) end)
+```
+
+
+
+
+
+
+
+
+
+
+
+### scratchpad...
 
 The program stripes description part of prefix that may include only capital letters and brackets (f.e. "-ag[FORMAT]" -> "-ag") and 
 
