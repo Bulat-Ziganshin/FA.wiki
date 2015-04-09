@@ -106,16 +106,15 @@ AddOption('min_size',
           function(min_size) AddFileFilter('size>='..min_size) end)
 ```
 
-Options parameters description:
-* Type defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single string/number/boolean representing the last option value.
-* Post-processing handler is the function called after processing all input options, and only if this specific option was parsed. The option value (list of strings, string, number or `true`) is passed to the handler. If post-processing failed, the handler should return string describing the error.
-
-Option type may be one of the following:
+Option `type` should be one of the following constants:
 * OPTION_BOOL - assigns `true` value to the option, parsing fails if any extra chars are passed after the option prefix
 * OPTION_STRING/OPTION_LIST - accepts any strings, OPTION_STRING assigns last passed string to the option, while OPTION_LIST builds list of all passed strings
 * OPTION_NUMBER - parses parameter as floating-point number, i.e. `1.5e6` is valid value
-* OPTION_POWER, OPTION_BYTES, OPTION_KILOBYTES, OPTION_MEGABYTES, OPTION_GIGABYTES and so on - parameter is parsed as size in bytes. It allows any floating-point number, optionally followed by any of ^, b, k, kb, m, mb... The suffix defines interpretation of the numeric part (`N^` means `pow(2,N)`). When suffix is omitted, it's determined from the option type
+* OPTION_POWER, OPTION_BYTES, OPTION_KILOBYTES, OPTION_MEGABYTES, OPTION_GIGABYTES and so on - parameter is parsed as size in bytes. It allows any floating-point number, optionally followed by any of ^, b, k, kb, m, mb... The suffix defines interpretation of the numeric part (`N^` means `pow(2,N)`). When suffix is omitted, it's determined from the option `type`
 
+`Type` defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single boolean/string/number representing the last option value. If option was not use at all, `optvalue[name]` will remain `nil`.
+
+Post-processing handler is the function called after processing all input options, and only if this specific option was parsed. The option value `optvalue[name]` is passed to the handler. If post-processing failed, the handler should return string describing the error.
 
 ### to edit...
 
