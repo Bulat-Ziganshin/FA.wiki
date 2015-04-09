@@ -1,4 +1,4 @@
-This is the code included in FA 0.11. You can always print actual version of this code by running `fa --print-config`.
+This is the Lua startup code as included in FA 0.11. You can find actual version of this code by running `fa --print-config`.
 
 ```lua
 for cmd in string.gmatch('ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter', '%S+') do
