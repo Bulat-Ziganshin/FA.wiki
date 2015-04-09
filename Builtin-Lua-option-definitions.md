@@ -1,3 +1,5 @@
+This is the builtin Lua option definitions code as included in FA 0.11. You can find actual version of this code by running `fa --print-config`.
+
 ```lua
 AddOptions{
     {'min_size', '-smBYTES --min-size=BYTES --SizeMore=BYTES', 'minimum filesize to process',
