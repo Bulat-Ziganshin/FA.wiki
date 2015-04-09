@@ -84,6 +84,9 @@ Table fields has the following meaning:
 * `parser` is called to recognize the option data
 * `post_handler` is called after processing all options in the command line and usually perfroms actual work requested by the option
 
+If you know the option name, you can:
+* modify the textual part of option deinition by calling `AddOption(name, [priority,] prefixes, description)`
+* remove the option by calling `RemoveOption(name)`
 
 <a name="options-high"/>
 ### High-level way of option definition
