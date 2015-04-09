@@ -19,7 +19,7 @@ You can use Lua code to:
 * remove options by executing `RemoveOption(name)`
 
 
-### Defining event handlers
+## Defining event handlers
 
 Example of event handler definition:
 
@@ -34,6 +34,18 @@ You can define handlers for the following events:
 * Option/PostOption - implements low-level option processing (see below)
 * FileFilter - low-level interface for filtering files to process
 * Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
+
+Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just runs all handlers registered with appropriate onXXX calls. But if you need more complex event handling machinery, you can replace builtin definitions with your custom ones:
+
+    function ArchiveStart()
+      print("Started processing of "..command.arcname)
+      print("Handlers registered with onArchiveStart will not be called")
+    end
+
+
+## Manipulating program options
+
+
 
 
 ### High-level way of option definition
