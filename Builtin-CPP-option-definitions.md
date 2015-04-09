@@ -1,4 +1,4 @@
-This is the C++ option definitions code as included in FA 0.11. Here you can find all option names that may be used to modify/remove these builtin options.
+This is the C++ option definitions code as included in FA 0.11. The first column shows option names that may be used to modify/remove these builtin options.
 
 ```c++
 {"deduplication",    deduplication_mode,       0, {"-dup",         "--deduplication"},                "global deduplication a-la ZPAQ"},
