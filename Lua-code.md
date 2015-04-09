@@ -37,9 +37,11 @@ Pseudo-fields of the `command` table:
 
 Example of event handler definition:
 
-    onArchiveStart(function ()
-      print("Started processing of "..command.arcname)
-    end)
+```lua
+onArchiveStart(function ()
+    print("Started processing of "..command.arcname)
+end)
+```
 
 You can define handlers for the following events:
 * ProgramStart/ProgramDone - fired once at the start and end of program execution
@@ -49,13 +51,15 @@ You can define handlers for the following events:
 * FileFilter - low-level interface for filtering files to process
 * Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
 
-Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just runs all handlers registered with appropriate onXXX calls. But if you need more complex event handling machinery, you can replace builtin definitions with your custom ones:
+Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all the handlers registered with corresponding onXXX calls. But if you need more complex event handling machinery, you can replace builtin definition with your custom one:
 
-    function ArchiveStart()
-      print("Started processing of "..command.arcname)
-      print("Handlers registered with onArchiveStart will not be called")
-    end
-
+```lua
+-- Replacing builtin definiton of ArchiveStart()
+function ArchiveStart()
+    print("Started processing of "..command.arcname)
+    print("Handlers registered with onArchiveStart will not be called")
+end
+```
 
 <a name="options"/>
 ## Manipulating program options
@@ -72,11 +76,13 @@ There are 3 ways to define new option: high-level, mid-level and low-level. Lowe
 
 Example: 
 
-    AddOption('min_size', 
-              '-smBYTES --min-size=BYTES --SizeMore=BYTES', 
-              'minimum filesize to process',
-              OPTION_BYTES,  
-              function(min_size) AddFileFilter('size>='..min_size) end)
+```lua
+AddOption('min_size', 
+          '-smBYTES --min-size=BYTES --SizeMore=BYTES', 
+          'minimum filesize to process',
+          OPTION_BYTES,  
+          function(min_size) AddFileFilter('size>='..min_size) end)
+```
 
 Options parameters description:
 * Name is the unique option identifier, any AddOption call using the same name will modify existing option instead of defining a new one. This way you can modify builtin options defined by the Lua and C++ code.
