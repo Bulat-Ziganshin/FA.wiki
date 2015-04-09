@@ -2,14 +2,20 @@ FA reads configuration information only from FA.INI (unlike ARC.EXE that reads a
 
 FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides examples of defining options in Lua.
 
+* [What you can do with Lua code](#code)  
+* [Defining event handlers](#events)  
+* [Manipulating program options](#options)  
+  * [High-level way of option definition](#high-options)  
 
+
+<a name="code"/>
 ## What you can do with Lua code
 
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
 
 * all built-in Lua functions plus a few functions defined by the builtin Lua code
-* read-write access to values of cmd, arcname, filenames and C++ options as pseudo-fields of the `command` table
-* read-write access to values of Lua options as fields of the `optvalue` table
+* read/write access to values of cmd, arcname, filenames and C++ options as pseudo-fields of the `command` table
+* read/write access to values of Lua options as fields of the `optvalue` table
 
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
@@ -19,6 +25,7 @@ You can use Lua code to:
 * remove options by executing `RemoveOption(name)`
 
 
+<a name="events"/>
 ## Defining event handlers
 
 Example of event handler definition:
@@ -43,11 +50,13 @@ Each event is handled by calling Lua function with the same name. Built-in defin
     end
 
 
+<a name="options"/>
 ## Manipulating program options
 
 
 
 
+<a name="high-options"/>
 ### High-level way of option definition
 
 There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by function call:
