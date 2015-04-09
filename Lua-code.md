@@ -76,17 +76,13 @@ post_handler: function() ... end
 }
 ```
 
-The record fields has the following meaning:
+Table fields has the following meaning:
 * `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead atttempt to define option with the same name name will replace existing definition with the new one
 * `priority` defines the order of option parsing, see below
 * `prefixes` are 1) displayed in the program help, and 2) used for option parsing, see below
-* `description` is displayed in the program help 
-
-
-
-
-
-
+* `description` is only displayed in the program help 
+* `parser` is called to recognize the option data
+* `post_handler` is called after processing all options in the command line and usually perfroms actual work requested by the option
 
 
 <a name="options-high"/>
