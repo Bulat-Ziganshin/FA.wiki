@@ -61,7 +61,7 @@ end
 ```
 
 <a name="options"/>
-## Manipulating program options
+## Handling program options
 
 Part of options are defined in the C++ code and part in the builtin Lua code. You can define more options using Lua code in the config file. But irrespective of their origin, all options are placed in the single table with entries looking like that:
 ```lua
@@ -76,7 +76,7 @@ post_handler: function() ... end
 ```
 
 Table fields has the following meaning:
-* `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead atttempt to define option with the same name name will replace existing definition with the new one
+* `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead attempt to define option with the same name name will replace existing definition with the new one. This way you can modify or completely replace builtin options defined by the Lua and C++ code.
 * `priority` defines the order of option parsing, see below
 * `prefixes` are 1) displayed in the program help, and 2) used for option parsing, see below
 * `description` is only displayed in the program help 
@@ -84,10 +84,10 @@ Table fields has the following meaning:
 * `post_handler` is called after processing all options in the command line and usually perfroms actual work requested by the option
 
 If you know the option name, you can:
-* modify the textual part of option deinition by calling `AddOption(name, [priority,] prefixes, description)`
+* modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`
 * remove the option by calling `RemoveOption(name)`
 
-You can find [names of C++ options](C options) and  [names of builtin Lua options](C options).
+Here you can find [names of C++ options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-CPP-option-definitions) and  [names of builtin Lua options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions).
 
 <a name="options-high"/>
 ### High-level way of option definition
@@ -107,10 +107,6 @@ AddOption('min_size',
 ```
 
 Options parameters description:
-* Name is the unique option identifier, any AddOption call using the same name will modify existing option instead of defining a new one. This way you can modify builtin options defined by the Lua and C++ code.
-* Priority defines the order of option parsing and may be omitted, see below.
-* Prefixes are displayed in the program help, and used by the option parser. The parser drops the capital letters and brackets from the prefixes, so for 'min_size' option it handles prefixes -sm, --min-size= and --SizeMore=. It checks if option being parsed is started from one of these prefixes, and in this case processes the remaining option text with parser defined by the option type.
-* Description is used only for the program help. 
 * Type defines the values that option may have. Parsed option value assigned to `optvalue[name]`. If option type is OPTION_LIST, this variable will contain list of all option values, otherwise it will contain the single string/number/boolean representing the last option value.
 * Post-processing handler is the function called after processing all input options, and only if this specific option was parsed. The option value (list of strings, string, number or `true`) is passed to the handler. If post-processing failed, the handler should return string describing the error.
 
@@ -124,3 +120,7 @@ Option type may be one of the following:
 ### to edit...
 
 The program stripes description part of prefix that may include only capital letters and brackets (f.e. "-ag[FORMAT]" -> "-ag") and 
+
+* Name is the unique option identifier, any AddOption call using the same name will modify existing option instead of defining a new one. This way you can modify builtin options defined by the Lua and C++ code.
+* Priority defines the order of option parsing and may be omitted, see below.
+* Prefixes are displayed in the program help, and used by the option parser. The parser drops the capital letters and brackets from the prefixes, so for 'min_size' option it handles prefixes -sm, --min-size= and --SizeMore=. It checks if option being parsed is started from one of these prefixes, and in this case processes the remaining option text with parser defined by the option type.
