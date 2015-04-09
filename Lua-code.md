@@ -20,9 +20,8 @@ Lua code provided in config file is executed at the program start, right after e
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
 You can use Lua code to:
-* define event handlers that will be raised on various events
-* define new options and modify existing ones by calling `AddOption`
-* remove options by executing `RemoveOption(name)`
+* register event handlers that will be raised on various events
+* register new options and modify/remove existing ones
 
 Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
@@ -87,6 +86,8 @@ Table fields has the following meaning:
 If you know the option name, you can:
 * modify the textual part of option deinition by calling `AddOption(name, [priority,] prefixes, description)`
 * remove the option by calling `RemoveOption(name)`
+
+You can find [names of C++ options](C options) and  [names of builtin Lua options](C options).
 
 <a name="options-high"/>
 ### High-level way of option definition
