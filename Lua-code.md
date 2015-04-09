@@ -5,7 +5,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
 * [Manipulating program options](#options)  
-  * [High-level way of option definition](#high-options)  
+  * [High-level way of option definition](#options-high)  
 
 
 <a name="code"/>
@@ -33,9 +33,9 @@ Pseudo-fields of the `command` table:
 
 
 <a name="events"/>
-## Defining event handlers
+## Registering event handlers
 
-Example of event handler definition:
+Example of event handler registration:
 
 ```lua
 onArchiveStart(function ()
@@ -43,7 +43,7 @@ onArchiveStart(function ()
 end)
 ```
 
-You can define handlers for the following events:
+You can register handlers for the following events:
 * ProgramStart/ProgramDone - fired once at the start and end of program execution
 * CommandStart/CommandDone - fired for each command executed
 * ArchiveStart/ArchiveDone - fired for each archive processed
@@ -54,7 +54,7 @@ You can define handlers for the following events:
 Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all the handlers registered with corresponding onXXX calls. But if you need more complex event handling machinery, you can replace builtin definition with your custom one:
 
 ```lua
--- Replacing builtin definiton of ArchiveStart()
+-- Replace builtin definiton of ArchiveStart()
 function ArchiveStart()
     print("Started processing of "..command.arcname)
     print("Handlers registered with onArchiveStart will not be called")
@@ -67,7 +67,7 @@ end
 
 
 
-<a name="high-options"/>
+<a name="options-high"/>
 ### High-level way of option definition
 
 There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by function call:
