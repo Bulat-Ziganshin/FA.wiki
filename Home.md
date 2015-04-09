@@ -14,7 +14,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
 
 * all built-in Lua functions plus a few functions defined by the builtin Lua code
-* read/write access to values of cmd, arcname, filenames and C++ options as pseudo-fields of the `command` table
+* read/write access to values of C++ options as pseudo-fields of the `command` table
 * read/write access to values of Lua options as fields of the `optvalue` table
 
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
@@ -23,6 +23,13 @@ You can use Lua code to:
 * define event handlers that will be raised on various events
 * define new options and modify existing ones by calling `AddOption`
 * remove options by executing `RemoveOption(name)`
+
+Pseudo-fields of the `command` table:
+* cmd - command name (a,add,x...)
+* arcname - archive name as specified at the command line
+* filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
+* cgroups+cmethod - group names and their compression methods; for example `-m1` mode generates `cgroups={'','$compressed'}` and `cmethod={'rep:96mb:256:c256+4x4:tor:3:8mb', 'rep:96mb:256:c256'}`. You can modify these variables to change the compression method
+* other fields holding values of corresponding options: config_env, config_file, dedup, num_threads, io_threads, num_buffers, ratio, cache_size, buffer_size, chunk_size, min_chunk, logfile, workdir, diskpath, sort_order, group_file, recursive, answer_yes, overwrite, test, keep_broken, dirs, no_dirs, no_warnings, no_read, no_write, no_data, no_dir, no_check, print_config, profiler
 
 
 <a name="events"/>
