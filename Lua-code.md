@@ -126,21 +126,27 @@ Mid-level way to define/modify option is implemented by the function call:
 
     AddOption(name, [priority,] prefixes, description, parser, post_handler)
 
-Example: 
+This definition is equivalent to the high-level one: 
 
 ```lua
 AddOption('min_size', 
           '-smBYTES --min-size=BYTES --SizeMore=BYTES', 
           'minimum filesize to process',
+
           function(param)
               local size = parse_mem(param,'b')
               if size then
-                  min_size = size
+                  optvalue.min_size = size
               else
                   return 'cannot parse "'..param..'" as size'
               end
           end,
-          function() AddFileFilter('size>='..min_size) end)
+
+          function() 
+              if optvalue.min_size then
+                  AddFileFilter('size>=' .. optvalue.min_size) 
+              end
+          end)
 ```
 
 
