@@ -25,7 +25,7 @@ function(filespecs)
     end
 end)
 
-AddOption('lua_filter', '--lua-filter=EXPR', 'filter files by Lua expression employing vars name, type, size, time and attr',
+AddOption('lua_filter', '-fEXPR --lua-filter=EXPR', 'filter files by Lua expression employing vars name, type, size, time and attr',
 OPTION_LIST,
 function(filters)
     for _,filter in ipairs(filters) do
