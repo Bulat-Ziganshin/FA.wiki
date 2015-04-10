@@ -209,9 +209,16 @@ C:\>fa a arc -sla
     as '-sGROUPING' option: cannot parse "la" as file grouping specification
 ```
 
-Options are sorted by the priority (higher priorities first) and then by the length of short prefix, i.e. prefix started with single '-' (longer prefixes first). Sorting by short prefixes ensures that most specific prefixes will be tried first (long prefixes i.e. those started with '--' are usually don't overlap, in particular because they usually include '=' at the end). And a few cases when "short prefix" rule doesn't work, you can solve with prioorities. It's recommended to assign priorities that are multiply of 100 in order to keep space for insertion in-between.
+Options are sorted by the priority (higher priorities first) and then by the length of short prefix, i.e. prefix started with single '-' (longer prefixes first). Sorting by short prefixes ensures that most specific prefixes will be tried first (long prefixes i.e. those started with '--' are usually don't overlap, in particular because they usually include '=' at the end). And a few cases when the "short prefix rule" doesn't work, you can solve with priorities. It's recommended to assign priorities that are multiply of 100 in order to keep space for insertion in-between.
 
-
+The following example demonstrates options sorted according to this rule (only priority and prefixes fields are shown):
+```lua
+{ 100, '-a[SIZE]'}
+{   0, '-abc[SIZE]  --x=SIZE'}
+{   0, '-ab[SIZE]   --xy=SIZE'}
+{   0, '-a[SIZE]    --xyz=SIZE'}
+{-100, '-a[SIZE]'}
+```
 
 
 
