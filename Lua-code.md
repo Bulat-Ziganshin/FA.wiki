@@ -7,6 +7,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 * [Handling program options](#options)  
   * [High-level way of option definition](#options-high)  
   * [Mid-level way of option definition](#options-mid)  
+  * [Low-level: handling Option and PostOption events](#options-low)  
 
 
 <a name="code"/>
@@ -150,10 +151,50 @@ AddOption('min_size',
 ```
 
 Differences:
-* High-level method automatically generates the parser function that checks option value correctness according to the `type`, then either assigns parsed value to `optvalue[name]` or returns error message. On mid-level, you should implement it yourself and it's recommended to save option value to the same `optvalue[name]` variable. OTOH, you get full control of the option parsing, and mid-level approach is recommended for options that need more specific value check or custom error messages
-* Post-processing handler is called anyway and doesn't have a parameter. It's your duty to extract option value from the global variable where you have stored it, and check if it's not empty
+* High-level method automatically generates the parser function that checks option value correctness according to the `type`, then either assigns parsed value to `optvalue[name]` or returns error message. On mid-level, you should implement it yourself and it's recommended to save option value to the same `optvalue[name]` variable. OTOH, you get full control of the option parsing, and mid-level approach is recommended for options that require more specific value checks or custom error messages.
+* Post-processing handler is called anyway and doesn't have a parameter. It's your duty to extract option value from the global variable where you have stored it, and check that this value isn't empty.
 
 So, high-level method is just a thin wrapper around mid-level one, adding above-mentioned features.
+
+
+<a name="options-low"/>
+## Low-level: handling Option and PostOption events
+
+The low-level way to define options is to handle `Option` and `PostOption` events directly. Going this way, you need first to add bare option description to the table:
+
+```lua
+AddOption('min_size', 
+          '-smBYTES --min-size=BYTES --SizeMore=BYTES', 
+          'minimum filesize to process')
+```
+
+It lacks event handlers and therefore will be used only for the help screen. Then we are going to register `Option` and `PostOption` event handlers:
+
+```lua
+onOption (function (option)
+    local param = option:start_with('-sm') or option:start_with('--min-size=') or option:start_with('--SizeMore=')
+    if param then
+        local size = parse_mem(param,'b')
+        if size then
+            optvalue.min_size = size
+            return 1
+        end
+    end
+end)
+
+onPostOption(function()
+    if optvalue.min_size then
+        AddFileFilter('size>=' .. optvalue.min_size) 
+    end
+end)
+```
+
+`Option` handler will be called for the each option processed, so it's your duty to 
+
+
+
+
+
 
 
 
