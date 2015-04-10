@@ -95,7 +95,7 @@ Here you can find [names of C++ options](https://github.com/Bulat-Ziganshin/FA/w
 <a name="options-high-level"/>
 ### High-level way of option definition
 
-There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by function call:
+There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by the function call:
 
     AddOption(name, [priority,] prefixes, description, type, post_handler)
 
@@ -189,11 +189,11 @@ onPostOption(function()
 end)
 ```
 
-`Option` handler will be called for each option in the command, so it's your duty to filter out options by the prefix. For this task, the `start_with` function/method is provided that returns remainder of the string if it has given prefix, and `nil` otherwise.
+`Option` handler will be called for each option in the command, so it's your duty to filter out options by the prefix. For this task, the `start_with` function/method is provided that returns remainder of the string if it has given prefix, and `nil` otherwise. The gandler should return 1 if option is successfully consumed, and `nil` otherwise. There is no way to return error message.
 
 `PostOption` event handlers are called at the same time and has the same parameters (none) as post-processing handlers associated to the options.
 
-The main drawback of low-level option handling is that option description, parser and post-processing handler are no more assocaited with each other. The `RemoveOption` call will remove only the option description, but cannot deactivate the event handlers. That's why I don't recommend to use this way, especially in publicly-shared code.
+The main drawback of low-level option handling is that option description, parser and post-processing handler are no more assocaited with each other. The `RemoveOption` call will remove only the option description, but cannot deactivate the event handlers. The `Option` handler will be called at unspecified moment and should manually ensure correct parsing of overloaded options instead of relying on the [parsing order](#options-order). And it cannot return an error message. That's why I don't recommend to use this way, especially in publicly-shared code.
 
 
 <a name="options-order"/>
