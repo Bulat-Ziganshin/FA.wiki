@@ -4,11 +4,13 @@ FA contains builtin configuration file that you can display with `fa --print-con
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
+* [File filtering](#file-filtering)  
 * [Handling program options](#options)  
   * [High-level way of option definition](#options-high-level)  
   * [Mid-level way of option definition](#options-mid-level)  
   * [Low-level: handling Option and PostOption events](#options-low-level)  
   * [Parsing order](#options-order)  
+  * [Using prefixes for parsing](#options-prefixes)  
 
 <a name="code"/>
 ## What you can do with Lua code
@@ -52,7 +54,7 @@ You can register handlers for the following events:
 * FileFilter - low-level interface for filtering files to process
 * Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
 
-Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all the handlers registered with corresponding `onXXX` calls. But if you need more complex event handling machinery, you can replace builtin definitions with your custom ones:
+Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all handlers registered with corresponding `onXXX` calls - until one of the handlers returns non-nil result that is then returned to C++ as an result of the entire event. If you will ever need more complex event handling machinery, you can replace builtin definitions with your custom ones:
 
 ```lua
 -- Replace builtin definiton of ArchiveStart()
@@ -61,6 +63,10 @@ function ArchiveStart()
     print("Handlers registered with onArchiveStart will not be called")
 end
 ```
+
+<a name="file-filtering"/>
+## File filtering
+
 
 <a name="options"/>
 ## Handling program options
@@ -219,6 +225,17 @@ The following example demonstrates options sorted according to this rule (only p
 {   0, '-a[SIZE]    --xyz=SIZE'}
 {-100, '-a[SIZE]'}
 ```
+
+
+<a name="options-prefixes"/>
+### Using prefixes for parsing
+
+
+
+
+
+
+
 
 
 
