@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of defining options in Lua.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of options defined with Lua code. In FA 0.11, 9 of 42 options are defined in Lua, including 100-line long `-mc` definition.
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
@@ -26,6 +26,13 @@ Lua code provided in config file is executed at the program start, right after e
 You can use Lua code to:
 * register event handlers that will be raised on various events
 * register new options and modify/remove existing ones
+
+I plan to further extend Lua scripting support with:
+* handling all the user interaction (UI, logfile) via Lua events
+* filename transformation events that can be used to implement -ap/-dp/-ep/...
+* Lua events to detect type of file data, sort the files being archived and split them into solid blocks
+* provide general archive operation that can add/extract/rename/delete files with multiple source and destination archives and use Lua functions to limit this general operation to the add/update/extract/delete/join ones
+
 
 Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
