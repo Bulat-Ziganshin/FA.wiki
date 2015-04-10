@@ -60,6 +60,7 @@ function start_with(str,substr)
         return str:sub(1+#substr)
     end
 end
+string.start_with = start_with
 
 function in_list(str,list,delim)
     delim = delim or ','
