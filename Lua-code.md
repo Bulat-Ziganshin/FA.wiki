@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides examples of defining options in Lua.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of defining options in Lua.
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
@@ -66,6 +66,25 @@ end
 
 <a name="file-filtering"/>
 ## File filtering
+
+On compression operation, the program scans disk looking for files to compress. On extraction operation (as well as listing and testing), the program scans archive looking for files to extract. In both cases, all the files found (either on disk or in the archive) are checked against handlers registered for the `FileFilter` event - the file will be included in operation only if all handlers returned `true` for that file.
+
+Handler example:
+```lua
+onFileFilter (function (name, type, size, time, attr)
+    return size < 1024
+end)
+```
+
+As you see, `FileFilter` handler receives information about the file - path-stripped filename, filesize, file creation time, and windows/unix attributes. `FileFilter` event now can filter only files (no directories and so on), so the `type` parameter will always be the same.
+
+There are several ways to define `FileFilter` handler:
+* using function as in the example above - this way isn't recommended since it may fail in the future when argument list may be changed
+* using string with Lua code representing only the function body: `onFileFilter('return size < 1024')`
+* using string with Lua code representing only the returned expression: `onFileFilter('size < 1024')`
+* or more efficient: `AddFileFilter('size < 1024')`
+
+If you pass the string to `onFileFilter`, it will be automatically boxed into 'return (...)' if the string lacks the 'return' word. The `AddFileFilter` function accepts only expressions, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
 
 <a name="options"/>
