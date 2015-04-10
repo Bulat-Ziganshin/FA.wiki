@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of options defined with Lua code. In FA 0.11, 9 of 42 options are defined in Lua, including 100-line long `-mc` definition.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` definition.
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
@@ -8,7 +8,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 * [Handling program options](#options)  
   * [High-level way of option definition](#options-high-level)  
   * [Mid-level way of option definition](#options-mid-level)  
-  * [Low-level: handling Option and PostOption events](#options-low-level)  
+  * [Low-level way: handling Option and PostOption events](#options-low-level)  
   * [Parsing order](#options-order)  
   * [Using prefixes for parsing](#options-prefixes)  
 
@@ -57,9 +57,16 @@ You can register handlers for the following events:
 * ProgramStart/ProgramDone - fired once at the start and end of program execution
 * CommandStart/CommandDone - fired for each command executed
 * ArchiveStart/ArchiveDone - fired for each archive processed
-* Option/PostOption - implements low-level option processing (see below)
-* FileFilter - low-level interface for filtering files to process
+* Option/PostOption - implements [low-level option processing](#options-low-level)
+* FileFilter - low-level interface for [filtering files to process](#file-filtering)
 * Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
+
+Instead of function, you can provide a string with its textual representation, it may be useful for handlers generated from the user input:
+```lua
+onArchiveStart([[function ()
+    print("Started processing of "..command.arcname)
+end]])
+```
 
 Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all handlers registered with corresponding `onXXX` calls - until one of the handlers returns non-nil result that is then returned to C++ as an result of the entire event. If you will ever need more complex event handling machinery, you can replace builtin definitions with your custom ones:
 
@@ -85,13 +92,7 @@ end)
 
 As you see, `FileFilter` handler receives information about the file - path-stripped filename, filesize, file creation time, and windows/unix attributes. `FileFilter` event now can filter only files (no directories and so on), so the `type` parameter will always be the same.
 
-There are several ways to define `FileFilter` handler:
-* using function as in the example above - this way isn't recommended since it may fail in the future when argument list may be changed
-* using string with Lua code representing only the function body: `onFileFilter('return size < 1024')`
-* using string with Lua code representing only the returned expression: `onFileFilter('size < 1024')`
-* or more efficient: `AddFileFilter('size < 1024')`
-
-If you pass the string to `onFileFilter`, it will be automatically boxed into `return (...)` if it lacks the `return` word. The `AddFileFilter` function accepts only expressions, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
+The alternative way to define the same file filter is `AddFileFilter('size < 1024')`. The `AddFileFilter` function accepts only one expression for the `return` statement, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
 The builtin `--lua-filter`/`-f` option allows to filter files with Lua code:
 
@@ -194,7 +195,7 @@ So, high-level method is just a thin wrapper around mid-level one, adding above-
 
 
 <a name="options-low-level"/>
-## Low-level: handling Option and PostOption events
+## Low-level way: handling Option and PostOption events
 
 The low-level way to define options is to handle `Option` and `PostOption` events directly. Going this way, you need first to add bare option description to the table:
 
