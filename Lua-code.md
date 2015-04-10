@@ -84,7 +84,7 @@ There are several ways to define `FileFilter` handler:
 * using string with Lua code representing only the returned expression: `onFileFilter('size < 1024')`
 * or more efficient: `AddFileFilter('size < 1024')`
 
-If you pass the string to `onFileFilter`, it will be automatically boxed into 'return (...)' if the string lacks the 'return' word. The `AddFileFilter` function accepts only expressions, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
+If you pass the string to `onFileFilter`, it will be automatically boxed into `return (...)` if it lacks the `return` word. The `AddFileFilter` function accepts only expressions, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
 
 <a name="options"/>
@@ -238,11 +238,12 @@ Options are sorted by the priority (higher priorities first) and then by the len
 
 The following example demonstrates options sorted according to this rule (only priority and prefixes fields are shown):
 ```lua
-{ 100, '-a[SIZE]'}
+{ 100, '-ab[SIZE]'}
 {   0, '-abc[SIZE]  --x=SIZE'}
 {   0, '-ab[SIZE]   --xy=SIZE'}
 {   0, '-a[SIZE]    --xyz=SIZE'}
-{-100, '-a[SIZE]'}
+{   0, '            --xyzt=SIZE'}
+{-100, '-ab[SIZE]'}
 ```
 
 
