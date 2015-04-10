@@ -92,9 +92,9 @@ end)
 
 As you see, `FileFilter` handler receives information about the file - path-stripped filename, filesize, file creation time, and windows/unix attributes. `FileFilter` event now can filter only files (no directories and so on), so the `type` parameter will always be the same.
 
-The alternative way to define the same file filter is `AddFileFilter('size < 1024')`. The `AddFileFilter` function accepts only one expression for the `return` statement, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
+The alternative way to define the same filter is `AddFileFilter('size < 1024')`. The `AddFileFilter` function accepts only one expression for the `return` statement, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
-The builtin `--lua-filter`/`-f` option allows to filter files with Lua code:
+The builtin option `--lua-filter`/`-f` allows to filter files with Lua code:
 
     fa a arc "--lua-filter= return size < 1e6"   "-f size>1000"
 
@@ -209,7 +209,7 @@ It lacks event handlers and therefore will be used only for the help screen. The
 
 ```lua
 onOption (function (option)
-    local param = option:start_with('-sm') or start_with(option,'--min-size=') or option:start_with('--SizeMore=')
+    local param = option:start_with('-sm','--min-size=','--SizeMore=')
     if param then
         local size = parse_mem(param,'b')
         if size then
@@ -226,7 +226,7 @@ onPostOption(function()
 end)
 ```
 
-`Option` handler will be called for each option in the command, so it's your duty to filter out options by the prefix. For this task, the `start_with` function/method is provided that returns remainder of the string if it has given prefix, and `nil` otherwise. The gandler should return 1 if option is successfully consumed, and `nil` otherwise. There is no way to return error message.
+`Option` handler will be called for each option in the command, so it's your duty to filter out options by the prefix. For this task, the `start_with` function/method is provided that returns remainder of the string if it has on of given prefixes, and `nil` otherwise. The handler should return `1` if option is successfully consumed, and `nil` otherwise. There is no way to return error message.
 
 `PostOption` event handlers are called at the same time and has the same parameters (none) as post-processing handlers associated to the options.
 
