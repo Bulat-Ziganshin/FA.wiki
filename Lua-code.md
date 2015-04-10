@@ -172,7 +172,7 @@ It lacks event handlers and therefore will be used only for the help screen. The
 
 ```lua
 onOption (function (option)
-    local param = option:start_with('-sm') or option:start_with('--min-size=') or option:start_with('--SizeMore=')
+    local param = option:start_with('-sm') or start_with(option,'--min-size=') or option:start_with('--SizeMore=')
     if param then
         local size = parse_mem(param,'b')
         if size then
@@ -189,7 +189,11 @@ onPostOption(function()
 end)
 ```
 
-`Option` handler will be called for the each option processed, so it's your duty to 
+`Option` handler will be called for each option in the command, so it's your duty to filter out options by the prefix. For this task, the `start_with` function/method is provided that returns remainder of the string if it has given prefix, and `nil` otherwise.
+
+`PostOption` event handlers are called at the same time and has the same parameters (none) as post-processing handlers associated to the options.
+
+The main drawback of low-level option handling is that option description, parser and post-processing handler are no more assocaited with each other. The `RemoveOption` call will remove only the option description, but cannot deactivate the event handlers. That's why I don't recommend to use this way, especially in publicly-shared code.
 
 
 
