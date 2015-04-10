@@ -7,7 +7,7 @@ for cmd in string.gmatch('ProgramStart ProgramDone CommandStart CommandDone Arch
     local function addEventHandler(handler)
         if type(handler)=='string' then
             print(handler)
-            handler,errmsg = load('local string_match, bnot, bor, bxor, band, btest = string.match, bit32.bnot, bit32.bor, bit32.bxor, bit32.band, bit32.btest; return ('..handler..')')
+            handler,errmsg = load('local string_match, start_with, bnot, bor, bxor, band, btest = string.match, start_with, bit32.bnot, bit32.bor, bit32.bxor, bit32.band, bit32.btest; return ('..handler..')')
             if handler   then handler = handler()   else print(errmsg) end
         end
         table.insert (_G[tabname], handler)
@@ -55,9 +55,11 @@ function wildcard2pattern(wildcard)
     return '^' .. wildcard:gsub('%p','%%%0'):gsub('%%%*','.*'):gsub('%%%?','.') .. '$'
 end
 
-function start_with(str,substr)
-    if str:sub(1,#substr) == substr then
-        return str:sub(1+#substr)
+function start_with(str,...)
+    for _, substr in ipairs{...} do
+        if str:sub(1,#substr) == substr then
+            return str:sub(1+#substr)
+        end
     end
 end
 string.start_with = start_with
