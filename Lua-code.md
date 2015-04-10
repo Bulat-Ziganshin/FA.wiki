@@ -126,7 +126,7 @@ Mid-level way to define/modify option is implemented by the function call:
 
     AddOption(name, [priority,] prefixes, description, parser, post_handler)
 
-This definition is equivalent to the high-level one: 
+The following definition is equivalent to the high-level one in the previous section: 
 
 ```lua
 AddOption('min_size', 
@@ -149,12 +149,11 @@ AddOption('min_size',
           end)
 ```
 
+Differences:
+* High-level method automatically generates the parser function that checks option value correctness according to the `type`, then either assigns parsed value to `optvalue[name]` or returns error message. On mid-level, you should implement it yourself and it's recommended to save option value to the same `optvalue[name]` variable. OTOH, you get full control of the option parsing, and mid-level approach is recommended for options that need more specific value check or custom error messages
+* Post-processing handler is called anyway and doesn't have a parameter. It's your duty to extract option value from the global variable where you have stored it, and check if it's not empty
 
-
-
-
-
-
+So, high-level method is just a thin wrapper around mid-level one, adding above-mentioned features.
 
 
 
