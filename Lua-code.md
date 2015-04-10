@@ -5,10 +5,10 @@ FA contains builtin configuration file that you can display with `fa --print-con
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
 * [Handling program options](#options)  
-  * [High-level way of option definition](#options-high)  
-  * [Mid-level way of option definition](#options-mid)  
-  * [Low-level: handling Option and PostOption events](#options-low)  
-
+  * [High-level way of option definition](#options-high-level)  
+  * [Mid-level way of option definition](#options-mid-level)  
+  * [Low-level: handling Option and PostOption events](#options-low-level)  
+  * [Parsing order](#options-order)  
 
 <a name="code"/>
 ## What you can do with Lua code
@@ -52,7 +52,7 @@ You can register handlers for the following events:
 * FileFilter - low-level interface for filtering files to process
 * Error and Warning - fired when program encounters error or should produce a warning. Not implemented yet.
 
-Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all the handlers registered with corresponding onXXX calls. But if you need more complex event handling machinery, you can replace builtin definition with your custom one:
+Each event is handled by calling Lua function with the same name. Built-in definitions of these functions just run all the handlers registered with corresponding `onXXX` calls. But if you need more complex event handling machinery, you can replace builtin definitions with your custom ones:
 
 ```lua
 -- Replace builtin definiton of ArchiveStart()
@@ -79,20 +79,20 @@ post_handler: function() ... end
 
 Table fields has the following meaning:
 * `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead attempt to define option with the same name will replace existing definition with the new one. This way you can modify or completely replace builtin options defined by the Lua and C++ code.
-* `priority` defines the order of option parsing, see below
+* `priority` defines [the order of option parsing](#options-order)
 * `prefixes` are 1) displayed in the program help, and 2) used for option parsing, see below
 * `description` is only displayed in the program help 
 * `parser` is called to recognize the option data
 * `post_handler` is called after processing all options in the command line and expected to perform actual work requested by the option
 
 If you know the option name, you can:
-* modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`
+* modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`. `Priority` may be omitted and defaults to 0.
 * remove the option by calling `RemoveOption(name)`
 
 Here you can find [names of C++ options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-CPP-option-definitions) and  [names of builtin Lua options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions).
 
 
-<a name="options-high"/>
+<a name="options-high-level"/>
 ### High-level way of option definition
 
 There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by function call:
@@ -120,7 +120,7 @@ Option `type` should be one of the following constants:
 Post-processing handler is the function called after processing all input options, and only if this specific option was encountered in the command. The option value `optvalue[name]` is passed to the handler. If post-processing failed, the handler should return string describing the error.
 
 
-<a name="options-mid"/>
+<a name="options-mid-level"/>
 ### Mid-level way of option definition
 
 Mid-level way to define/modify option is implemented by the function call:
@@ -157,7 +157,7 @@ Differences:
 So, high-level method is just a thin wrapper around mid-level one, adding above-mentioned features.
 
 
-<a name="options-low"/>
+<a name="options-low-level"/>
 ## Low-level: handling Option and PostOption events
 
 The low-level way to define options is to handle `Option` and `PostOption` events directly. Going this way, you need first to add bare option description to the table:
@@ -196,8 +196,20 @@ end)
 The main drawback of low-level option handling is that option description, parser and post-processing handler are no more assocaited with each other. The `RemoveOption` call will remove only the option description, but cannot deactivate the event handlers. That's why I don't recommend to use this way, especially in publicly-shared code.
 
 
+<a name="options-order"/>
+## Parsing order
 
+Some options are overloaded, providing more than one parsing for the same option string. This overloading is resolved by checking all option parsers in the predefined order - the first parser that succeeds "steals" the option. If no parser accepted the option, the program displays error messages from them all:
 
+```
+C:\>fa a arc -sla
+
+  ERROR! Failed parsing of "-sla" in the command line:
+    as '-slBYTES' option: cannot parse "a" as size
+    as '-sGROUPING' option: cannot parse "la" as file grouping specification
+```
+
+Options are sorted by the priority (higher priorities first) and then by the length of short prefix, i.e. prefix started with single '-' (longer prefixes first). Sorting by short prefixes ensures that most specific prefixes will be tried first (long prefixes i.e. those started with '--' are usually don't overlap, in particular because they usually include '=' at the end). And a few cases when "short prefix" rule doesn't work, you can solve with prioorities. It's recommended to assign priorities that are multiply of 100 in order to keep space for insertion in-between.
 
 
 
