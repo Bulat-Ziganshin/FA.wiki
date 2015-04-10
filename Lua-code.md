@@ -86,6 +86,10 @@ There are several ways to define `FileFilter` handler:
 
 If you pass the string to `onFileFilter`, it will be automatically boxed into `return (...)` if it lacks the `return` word. The `AddFileFilter` function accepts only expressions, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
+The builtin `--lua-filter` option allows to filter files with Lua code:
+
+    fa a arc '--lua-filter= return size < 1e6'   '--lua-filter= size > 1e3'
+
 
 <a name="options"/>
 ## Handling program options
