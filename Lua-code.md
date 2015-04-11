@@ -278,9 +278,26 @@ Option parser works by the following algorithm:
 This topic isn't yet written. Meanwhile, a few examples you can try:
 
 ```lua
-print(CompressionService("GetCompressionMem","lzma:1g:max")/1e9)
+print(CompressionService("lzma:1g:max","GetCompressionMem")/1e9)
 print(CompressionModify("lzma:1g:max","SetCompressionMem",1e9))
 onPostOption (function ()
     print(decode_method("xtor"))
 end)
 ```
+
+`CompressionService` methods:
+* GetCompressionMem - 
+* GetMinCompressionMem - 
+* GetDecompressionMem - 
+* GetMinDecompressionMem - 
+* GetDictionary - 
+* GetBlockSize - 
+* GetAlgoMem - 
+* GetMaxCompressedSize,BYTES - maximum possible inflation of incompressible input data when using this compression method
+
+`CompressionModify` methods:
+* SetDictionary - 
+* SetBlockSize - 
+* SetCompressionMem - 
+* SetDecompressionMem - 
+* SetMinDecompressionMem - 
