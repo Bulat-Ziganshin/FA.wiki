@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [examples](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions) of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` definition.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|Builtin-Lua-option-definitions]] of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` definition.
 
 * [What you can do with Lua code](#code)  
 * [Defining event handlers](#events)  
@@ -126,7 +126,7 @@ If you know the option name, you can:
 * modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`. `Priority` may be omitted and defaults to 0.
 * remove the option by calling `RemoveOption(name)`
 
-Here you can find [names of C++ options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-CPP-option-definitions) and  [names of builtin Lua options](https://github.com/Bulat-Ziganshin/FA/wiki/Builtin-Lua-option-definitions).
+Here you can find [[names of C++ options|Builtin-CPP-option-definitions]] and [[names of builtin Lua options|Builtin-Lua-option-definitions]].
 
 
 <a name="options-high-level"/>
