@@ -11,13 +11,15 @@ FA contains builtin configuration file that you can display with `fa --print-con
   * [Low-level way: handling Option and PostOption events](#options-low-level)  
   * [Parsing order](#options-order)  
   * [Parsing algorithm](#options-parsing-algorithm)  
+* [Handling the compression method](#compression-method)  
+
 
 <a name="code"/>
 ## What you can do with Lua code
 
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
 
-* all built-in Lua functions plus a few functions defined by the builtin Lua code
+* all built-in Lua functions plus a few functions defined by the [[builtin Lua code|Builtin-Lua-startup-code]]
 * read/write access to values of C++ options as pseudo-fields of the `command` table
 * read/write access to values of Lua options as fields of the `optvalue` table
 
@@ -268,3 +270,17 @@ Option parser works by the following algorithm:
 2. it sorts option list as [described above](#options-order)
 3. it checks each option in this order against the current option from command; the check is performed using `cmdline_option:start_with(option.striped_prefixes)` and if `start_with` returns non-nil value, the `option.parser` is executed on its result
 4. the first parser that succeeds consumes the option, if all parsers failed then collection of error messages they have returned is printed
+
+
+<a name="compression-method"/>
+## Handling the compression method
+
+This topic isn't yet written. Meanwhile, a few examples you can try:
+
+```lua
+print(CompressionService("GetCompressionMem","lzma:1g:max")/1e9)
+print(CompressionModify("lzma:1g:max","SetCompressionMem",1e9))
+onPostOption (function ()
+    print(decode_method("xtor"))
+end)
+```
