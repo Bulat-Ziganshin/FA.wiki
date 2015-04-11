@@ -10,7 +10,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
   * [Mid-level way of option definition](#options-mid-level)  
   * [Low-level way: handling Option and PostOption events](#options-low-level)  
   * [Parsing order](#options-order)  
-  * [Using prefixes for parsing](#options-prefixes)  
+  * [Parsing algorithm](#options-parsing-algorithm)  
 
 <a name="code"/>
 ## What you can do with Lua code
@@ -117,7 +117,7 @@ post_handler: function() ... end
 Table fields has the following meaning:
 * `name` is the unique string indentifying the option. Table can't contain several options with the same name, instead attempt to define option with the same name will replace existing definition with the new one. This way you can modify or completely replace builtin options defined by the Lua and C++ code.
 * `priority` defines [the order of option parsing](#options-order)
-* `prefixes` are 1) displayed in the program help, and 2) used for option parsing, see below
+* `prefixes` are 1) displayed in the program help, and 2) used for [option parsing](#options-parsing-algorithm)
 * `description` is only displayed in the program help 
 * `parser` is called to recognize the option data
 * `post_handler` is called after processing all options in the command line and expected to perform actual work requested by the option
@@ -259,22 +259,12 @@ The following example demonstrates options sorted according to this rule (only p
 ```
 
 
-<a name="options-prefixes"/>
-### Using prefixes for parsing
+<a name="options-parsing-algorithm"/>
+### Parsing algorithm
 
+Option parser works by the following algorithm:
 
-
-
-
-
-
-
-
-
-### scratchpad...
-
-The program stripes description part of prefix that may include only capital letters and brackets (f.e. "-ag[FORMAT]" -> "-ag") and 
-
-* Name is the unique option identifier, any AddOption call using the same name will modify existing option instead of defining a new one. This way you can modify builtin options defined by the Lua and C++ code.
-* Priority defines the order of option parsing and may be omitted, see below.
-* Prefixes are displayed in the program help, and used by the option parser. The parser drops the capital letters and brackets from the prefixes, so for 'min_size' option it handles prefixes -sm, --min-size= and --SizeMore=. It checks if option being parsed is started from one of these prefixes, and in this case processes the remaining option text with parser defined by the option type.
+1. it stripes description part from option prefixes, for example `-ag[FORMAT] --autogenerate=[FORMAT]` list is transformed into `{'-ag', '--autogenerate='}` (description is considered as capital letters and brackets at the end of line)
+2. it sorts option list as [described above](#options-order)
+3. it checks each option in this order against the current option from command; the check is performed using `cmdline_option:start_with(option.striped_prefixes)` and if `start_with` returns non-nil value, the `option.parser` is executed on its result
+4. the first parser that succeeds consumes the option, if all parsers failed then collection of error messages they have returned is printed
