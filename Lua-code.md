@@ -95,6 +95,8 @@ If some concept (i.e. dictionary or block size) isn't supported by given algorit
 
 Also note that `cmethod` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
 
+These functions are enough to implement options -lc, -ld, -md, -mm, -ms. You can learn how to deal with compression method looking at [[-mc implementation|Builtin-Lua-option-definitions]].
+
 
 <a name="events"/>
 ## Registering event handlers
