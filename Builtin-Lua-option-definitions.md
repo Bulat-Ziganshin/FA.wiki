@@ -54,8 +54,12 @@ function()
 end)
 
 
+--[[ **********************************************************************************************************************************
+*** 'Method change (-mc)' option implementation****************************************************************************************
+*************************************************************************************************************************************]]
 
 AddOption('method_change', '-mcDIRECTIVE', 'modify compressor: [$group1,$group2][:]-$group,-algo,+algo,algo1/algo2',
+-- Parsing function
 function(param)
     local action
 
@@ -72,10 +76,10 @@ function(param)
 
     --mc:lzma/lzma:max:512mb
     local old_compressor,new_compressor = operation:match('^:?(.+)/([^$].*)$')
-    if old_compressor   then action = function(env) env.replace_compressor(groups,old_compressor,decode_method(new_compressor)) end  else
+    if old_compressor   then action = function(env) env.replace_compressor(groups,old_compressor,DecodeMethod(new_compressor)) end  else
     --mc+precomp+xtor
     local new_compressor = operation:match('^:?%+(.+)$') or operation:match('^:?(.+)%+$')
-    if new_compressor   then action = function(env) env.add_compressor(groups,decode_method(new_compressor)) end  else
+    if new_compressor   then action = function(env) env.add_compressor(groups,DecodeMethod(new_compressor)) end  else
     --mc-$wav,$bmp
     local old_groups = operation:match('^:?%-($.+)$') or operation:match('^:?($.+)%-$')
     if old_groups and (groups=='')  then action = function(env) env.remove_groups(old_groups) end  else
@@ -90,6 +94,7 @@ function(param)
     table.insert (optvalue.method_change, action)
 end,
 
+-- Post-processing function
 function()
     local cgroups, cmethod = command.cgroups, command.cmethod
     cgroups[1] = '$default'
