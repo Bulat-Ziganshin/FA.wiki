@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|Builtin-Lua-option-definitions]] of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` definition.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|Builtin-Lua-option-definitions]] of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` implementation.
 
 * [What you can do with Lua code](#code)  
 * [Handling the compression method](#compression-method)  
@@ -26,8 +26,9 @@ Lua code provided in config file is executed at the program start, right after e
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
 You can use Lua code to:
-* register event handlers that will be raised on various events
-* register new options and modify/remove existing ones
+* modify [compression method](#compression-method)
+* [register event handlers](#events) that will be raised on various events
+* [register new options](#options) and modify/remove existing ones
 
 I plan to further extend Lua scripting support with:
 * handling all the user interaction (UI, logfile) via Lua events
@@ -50,7 +51,7 @@ Compression method is encoded by two pseudo-fields of `command`:
 * `cgroups` contains list of group names such as "$text", "$bmp" and so
 * `cmethod` contains corresponding sequences of compression methods, such as "exe+lzma:1g"
 
-They are filled at the start of option post-processing with values determined from options implemented in C++. For example, if command specifies compression method as `-m1`, their values will be:
+They are filled at the start of option post-processing with values determined from options implemented in C++. For example, for `-m1` compression method, their values will be:
 
 ```lua
 command.cgroups = {'', '$compressed'}
@@ -74,9 +75,10 @@ end)
 
 Getter methods return a number representing some size in bytes:
 * `GetCompressionMem(method)` - memory required for compression using given `method`
-* `GetMinCompressionMem(method)` - 
+* `GetMinCompressionMem(method)` - the same for method modified with `:t1:i0` settings (can make the difference for 
+`4x4` and `grzip` methods)
 * `GetDecompressionMem(method)` - memory required for decompression
-* `GetMinDecompressionMem(method)` - 
+* `GetMinDecompressionMem(method)` - the same for method modified with `:t1:i0` settings
 * `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data)
 * `GetBlockSize(method)` - block size, i.e. how much data is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP/Dict implementations)
 * `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
