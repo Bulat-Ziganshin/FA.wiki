@@ -286,7 +286,7 @@ onPostOption (function ()
 end)
 ```
 
-`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. Not available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
+`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. The function isn't available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
 
 Getter methods return a number representing some size in bytes:
 * `GetCompressionMem(method)` - memory required for compression using given `method`
@@ -295,12 +295,14 @@ Getter methods return a number representing some size in bytes:
 * `GetMinDecompressionMem(method)` - 
 * `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data - for LZ77/BlockSorting algorithms)
 * `GetBlockSize(method)` - block size, i.e. how much data  is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP implementation)
-* `GetAlgoMem(method)` - "characteristic" memory size of algorithm (exclusively for displaying to user)
+* `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
 * `GetMaxCompressedSize(method,BYTES)` - maximum possible inflation for given number of `BYTES` input data when using this compression `method`
 
 Setter methods return string with modified method:
 * `SetDictionary(method,BYTES)` - set method dictionary
 * `SetBlockSize(method,BYTES)` - set compression block size
 * `SetCompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for compression
-* `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction
-* `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possible with limited speed (i.e. using :t1:i0 setting for `4x4` and `grzip`)
+* `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction. It may be used on extraction since it modifies method without losing compatibility with compressed data. This setter can only reduce number of additional threads and buffers used for decompression. Current implementation can reduce `4x4` and `grzip` settings up to `:t1:i0`, but can't modify any other compression methods.
+* `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possibly with limited speed (i.e. using `:t1:i0` setting for `4x4` and `grzip`). It should be used only on compression stage since it can return method incompatible with original. This function can reduce dictionary, block size and so on.
+
+If some concept (i.e. dictionary or block size) isn't supported by given algorithm, getter methods will return 0, and setter methods will return original method. Note that setters can modify method string since it always goes through the parsing and pretty-printing transfromations.
