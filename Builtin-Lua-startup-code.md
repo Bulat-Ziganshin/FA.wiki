@@ -1,6 +1,84 @@
 This is the Lua startup code as included in FA 0.11. You can find actual version of this code by running `fa --print-config`.
 
 ```lua
+--[[ **********************************************************************************************************************************
+*** Utility functions *****************************************************************************************************************
+*************************************************************************************************************************************]]
+function wildcard2pattern(wildcard)
+    return '^' .. wildcard:gsub('%p','%%%0'):gsub('%%%*','.*'):gsub('%%%?','.') .. '$'
+end
+
+function start_with(str,...)
+    for _, substr in ipairs{...} do
+        if str:sub(1,#substr) == substr then
+            return str:sub(1+#substr)
+        end
+    end
+end
+string.start_with = start_with
+
+function in_list(str,list,delim)
+    delim = delim or ','
+    return string.find (delim..list..delim, delim..str..delim, 1, true)
+end
+string.in_list = in_list
+
+function table.map(xs,f)
+    local result = {}
+    for _,x in ipairs(xs) do
+      table.insert (result, f(x))
+    end
+    return result
+end
+
+function split(str,sep)
+    local t = {}
+    for word in str:gmatch('([^'..sep..']+)') do
+        table.insert(t,word)
+    end
+    return t
+end
+string.split = split
+
+
+--[[ **********************************************************************************************************************************
+*** Handling compression method strings ***********************************************************************************************
+*************************************************************************************************************************************]]
+function split_method(method)
+    return split(method,'+')
+end
+
+function join_method(compressors)
+     return table.concat(compressors,'+')
+end
+
+function split_compressor(compressor)
+    return split(compressor,':')
+end
+
+function join_compressor(params)
+     return table.concat(params,':')
+end
+
+function get_compressor_name(compressor)
+    return split_compressor(compressor)[1]
+end
+
+for name in string.gmatch('GetCompressionMem GetMinCompressionMem GetDecompressionMem GetMinDecompressionMem GetDictionary GetBlockSize GetAlgoMem GetMaxCompressedSize', '%S+') do
+    _G[name] = function(method,param) return CompressionService(method, name, param or 0) end
+end
+for name in string.gmatch('SetDictionary SetBlockSize SetCompressionMem SetDecompressionMem SetMinDecompressionMem', '%S+') do
+    _G[name] = function(method,param) return CompressionModify(method,name,param) end
+end
+
+STORING              = "storing"
+FAKE_COMPRESSION     = "fake"
+CRC_ONLY_COMPRESSION = "crc"
+
+
+--[[ **********************************************************************************************************************************
+*** Event handling machinery **********************************************************************************************************
+*************************************************************************************************************************************]]
 for cmd in string.gmatch('ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter', '%S+') do
     local tabname = 'on'..cmd..'Handlers'
 
@@ -51,61 +129,11 @@ function noFileFilters()
     return #onFileFilterHandlers==0
 end
 
-function wildcard2pattern(wildcard)
-    return '^' .. wildcard:gsub('%p','%%%0'):gsub('%%%*','.*'):gsub('%%%?','.') .. '$'
-end
 
-function start_with(str,...)
-    for _, substr in ipairs{...} do
-        if str:sub(1,#substr) == substr then
-            return str:sub(1+#substr)
-        end
-    end
-end
-string.start_with = start_with
-
-function in_list(str,list,delim)
-    delim = delim or ','
-    return string.find (delim..list..delim, delim..str..delim, 1, true)
-end
-string.in_list = in_list
-
-function table.map(xs,f)
-    local result = {}
-    for _,x in ipairs(xs) do
-      table.insert (result, f(x))
-    end
-    return result
-end
-
-function split(str,sep)
-    local t = {}
-    for word in str:gmatch('([^'..sep..']+)') do
-        table.insert(t,word)
-    end
-    return t
-end
-string.split = split
-
-function split_method(method)
-    return split(method,'+')
-end
-
-function join_method(compressors)
-     return table.concat(compressors,'+')
-end
-
-function split_compressor(compressor)
-    return split(compressor,':')
-end
-
-function join_compressor(params)
-     return table.concat(params,':')
-end
-
-function get_compressor_name(compressor)
-    return split_compressor(compressor)[1]
-end
+--[[ **********************************************************************************************************************************
+*** Option parsing machinery **********************************************************************************************************
+*************************************************************************************************************************************]]
+optvalue = optvalue or {}
 
 function parse_num(str)
     str = str:gsub("[',]", '')
@@ -136,8 +164,6 @@ function parse_mem(str,spec)
 end
 MEM_SUFFIXES = 'kmgtpezy^'
 
-optvalue = optvalue or {}
-
 function try_parse_num(name,str)
     local n = parse_num(str)
     if n then
@@ -162,10 +188,6 @@ function try_parse_bool(name,str)
     else
         return 'extra text "'..str..'" in the option that doesn\'t take any parameters'
     end
-end
-
-function RemoveOption(name)
-    ModifyOption(name, 0, '', '')
 end
 
 OPTION_BYTES     = 'b'
@@ -207,7 +229,7 @@ function AddOptions(options)
     end
 end
 
-STORING              = "storing"
-FAKE_COMPRESSION     = "fake"
-CRC_ONLY_COMPRESSION = "crc"
+function RemoveOption(name)
+    ModifyOption(name, 0, '', '')
+end
 ```
