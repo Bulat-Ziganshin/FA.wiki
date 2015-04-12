@@ -275,30 +275,32 @@ Option parser works by the following algorithm:
 <a name="compression-method"/>
 ## Handling the compression method
 
-This topic isn't yet written. Meanwhile, a few examples you can try:
+This topic isn't yet finished. Meanwhile, a few examples you can try:
 
 ```lua
 print (GetCompressionMem("lzma:1g:max") / 1e9 .. ' GB')
 print (SetCompressionMem("lzma:1g:max",1e9))
+print (GetMaxCompressedSize("lzma", 1e9))
 onPostOption (function ()
     print (decode_method("exe2+4xb"))
 end)
 ```
 
-`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`
+`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. Not available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
 
-* `GetCompressionMem(method)` - memory required to compress with given `method`
-* GetMinCompressionMem - 
-* GetDecompressionMem - 
-* GetMinDecompressionMem - 
-* GetDictionary - 
-* GetBlockSize - 
-* GetAlgoMem - 
-* GetMaxCompressedSize,BYTES - maximum possible inflation of incompressible input data when using this compression method
+Getter methods return a number representing some size in bytes:
+* `GetCompressionMem(method)` - memory required for compression using given `method`
+* `GetMinCompressionMem(method)` - 
+* `GetDecompressionMem(method)` - memory required for decompression
+* `GetMinDecompressionMem(method)` - 
+* `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data - for LZ77/BlockSorting algorithms)
+* `GetBlockSize(method)` - block size, i.e. how much data  is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP implementation)
+* `GetAlgoMem(method)` - "characteristic" memory size of algorithm (exclusively for displaying to user)
+* `GetMaxCompressedSize(method,BYTES)` - maximum possible inflation for given number of `BYTES` input data when using this compression `method`
 
-`CompressionModify` methods:
-* SetDictionary - 
-* SetBlockSize - 
-* SetCompressionMem - 
-* SetDecompressionMem - 
-* SetMinDecompressionMem - 
+Setter methods return string with modified method:
+* `SetDictionary(method,BYTES)` - set method dictionary
+* `SetBlockSize(method,BYTES)` - set compression block size
+* `SetCompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for compression
+* `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction
+* `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possible with limited speed (i.e. using :t1:i0 setting for `4x4` and `grzip`)
