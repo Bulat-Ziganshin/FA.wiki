@@ -293,10 +293,10 @@ Getter methods return a number representing some size in bytes:
 * `GetMinCompressionMem(method)` - 
 * `GetDecompressionMem(method)` - memory required for decompression
 * `GetMinDecompressionMem(method)` - 
-* `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data - for LZ77/BlockSorting algorithms)
-* `GetBlockSize(method)` - block size, i.e. how much data  is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP implementation)
+* `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data)
+* `GetBlockSize(method)` - block size, i.e. how much data is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP/Dict implementations)
 * `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
-* `GetMaxCompressedSize(method,BYTES)` - maximum possible inflation for given number of `BYTES` input data when using this compression `method`
+* `GetMaxCompressedSize(method,BYTES)` - maximum possible inflation for given number of `BYTES` input data when using this compression `method`. Note that result may depend on method setting, f.e. results for `tor:1` and `tor:5` will be different.
 
 Setter methods return string with modified method:
 * `SetDictionary(method,BYTES)` - set method dictionary
