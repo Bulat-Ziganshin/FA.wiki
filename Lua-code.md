@@ -278,15 +278,16 @@ Option parser works by the following algorithm:
 This topic isn't yet written. Meanwhile, a few examples you can try:
 
 ```lua
-print(CompressionService("lzma:1g:max","GetCompressionMem")/1e9)
-print(CompressionModify("lzma:1g:max","SetCompressionMem",1e9))
+print (GetCompressionMem("lzma:1g:max") / 1e9 .. ' GB')
+print (SetCompressionMem("lzma:1g:max",1e9))
 onPostOption (function ()
-    print(decode_method("xtor"))
+    print (decode_method("exe2+4xb"))
 end)
 ```
 
-`CompressionService` methods:
-* GetCompressionMem - 
+`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`
+
+* `GetCompressionMem(method)` - memory required to compress with given `method`
 * GetMinCompressionMem - 
 * GetDecompressionMem - 
 * GetMinDecompressionMem - 
