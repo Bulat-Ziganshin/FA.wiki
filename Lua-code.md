@@ -3,6 +3,7 @@ FA reads configuration information only from FA.INI (unlike ARC.EXE that reads a
 FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|Builtin-Lua-option-definitions]] of options defined with Lua code. As of FA 0.11, `9 of 42` options are defined in Lua, including 100-line long `-mc` definition.
 
 * [What you can do with Lua code](#code)  
+* [Handling the compression method](#compression-method)  
 * [Defining event handlers](#events)  
 * [File filtering](#file-filtering)  
 * [Handling program options](#options)  
@@ -11,7 +12,6 @@ FA contains builtin configuration file that you can display with `fa --print-con
   * [Low-level way: handling Option and PostOption events](#options-low-level)  
   * [Parsing order](#options-order)  
   * [Parsing algorithm](#options-parsing-algorithm)  
-* [Handling the compression method](#compression-method)  
 
 
 <a name="code"/>
@@ -41,6 +41,57 @@ Pseudo-fields of the `command` table:
 * arcname - archive name as specified at the command line
 * filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
 * other fields holding values of corresponding options: cgroups, cmethod, config_env, config_file, dedup, num_threads, io_threads, num_buffers, ratio, cache_size, buffer_size, chunk_size, min_chunk, logfile, workdir, diskpath, sort_order, group_file, recursive, answer_yes, overwrite, test, keep_broken, dirs, no_dirs, no_warnings, no_read, no_write, no_data, no_dir, no_check, print_config, profiler
+
+
+<a name="compression-method"/>
+## Handling the compression method
+
+Compression method is encoded by two pseudo-fields of `command`:
+* `cgroups` contains list of group names such as "$text", "$bmp" and so
+* `cmethod` contains corresponding sequences of compression methods, such as "exe+lzma:1g"
+
+They are filled at the start of option post-processing with values determined from options implemented in C++. For example, if command specifies compression method as `-m1`, their values will be:
+
+```lua
+command.cgroups = {'', '$compressed'}
+command.cmethod = {'rep:96mb:256:c256+4x4:tor:3:8mb', 'rep:96mb:256:c256'}
+```
+
+Since the arrays are synchronized, their lengths will be the same. At the end of option post-processing, their lengths also should be the same, while in-between you can change them in any way. It's strongly recommended to copy their values into local variables and assign final values at the end of processing, due to limited support of C++ variables in Lua.
+
+You can modify these variables to change the compression method. Some examples of functions that you can employ for this task:
+
+```lua
+print (GetCompressionMem("lzma:1g:max") / 1e9 .. ' GB')
+print (SetCompressionMem("lzma:1g:max",1e9))
+print (GetMaxCompressedSize("lzma", 1e9))
+onPostOption (function ()
+    print (DecodeMethod("exe2+4xb"))
+end)
+```
+
+`DecodeMethod` expands abbreviated name of compressor or sequence of compressors with substitutions provided in `[Compression methods]` config sections. For example `DecodeMethod('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. The function isn't available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
+
+Getter methods return a number representing some size in bytes:
+* `GetCompressionMem(method)` - memory required for compression using given `method`
+* `GetMinCompressionMem(method)` - 
+* `GetDecompressionMem(method)` - memory required for decompression
+* `GetMinDecompressionMem(method)` - 
+* `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data)
+* `GetBlockSize(method)` - block size, i.e. how much data is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP/Dict implementations)
+* `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
+* `GetMaxCompressedSize(method,input_size)` - maximum possible compressed size for given `input_size` when using this `method`. Note that result may depend on method settings, f.e. results for `tor:1` and `tor:5` will be different.
+
+Setter methods return string with modified method:
+* `SetDictionary(method,BYTES)` - set method dictionary
+* `SetBlockSize(method,BYTES)` - set compression block size
+* `SetCompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for compression
+* `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction. It may be used on extraction since it modifies method without losing compatibility with compressed data. This setter can only reduce number of additional threads and buffers used for decompression. Current implementation can reduce `4x4` and `grzip` settings up to `:t1:i0`, but can't modify any other compression methods.
+* `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possibly with limited speed (i.e. using `:t1:i0` setting for `4x4` and `grzip`). It should be used only on compression stage since it can return method incompatible with original. This function can reduce dictionary, block size and so on.
+
+If some concept (i.e. dictionary or block size) isn't supported by given algorithm, getter methods will return 0, and setter methods will return original method. Note that setters can modify method string since it always goes through the parsing and pretty-printing transfromations.
+
+Also note that `cmethod` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
 
 
 <a name="events"/>
@@ -269,54 +320,3 @@ Option parser works by the following algorithm:
 2. it sorts option list as [described above](#options-order)
 3. it checks each option in this order against the current option from command; the check is performed using `cmdline_option:start_with(option.striped_prefixes)` and if `start_with` returns non-nil value, the `option.parser` is executed on its result
 4. the first parser that succeeds consumes the option, if all parsers failed then collection of error messages they have returned is printed
-
-
-<a name="compression-method"/>
-## Handling the compression method
-
-Compression method is encoded by two pseudo-fields of `command`:
-* `cgroups` contains list of group names such as "$text", "$bmp" and so
-* `cmethod` contains corresponding sequences of compression methods, such as "exe+lzma:1g"
-
-They are filled at the start of option post-processing with values determined from options implemented in C++. For example, if command specifies compression method as `-m1`, their values will be:
-
-```lua
-command.cgroups = {'', '$compressed'}
-command.cmethod = {'rep:96mb:256:c256+4x4:tor:3:8mb', 'rep:96mb:256:c256'}
-```
-
-Since the arrays are synchronized, their lengths will be the same. At the end of option post-processing, their lengths also should be the same, while in-between you can change them in any way. It's strongly recommended to copy their values into local variables and assign final values at the end of processing, due to limited support of C++ variables in Lua.
-
-You can modify these variables to change the compression method. Some examples of functions that you can employ for this task:
-
-```lua
-print (GetCompressionMem("lzma:1g:max") / 1e9 .. ' GB')
-print (SetCompressionMem("lzma:1g:max",1e9))
-print (GetMaxCompressedSize("lzma", 1e9))
-onPostOption (function ()
-    print (DecodeMethod("exe2+4xb"))
-end)
-```
-
-`DecodeMethod` expands abbreviated name of compressor or sequence of compressors with substitutions provided in `[Compression methods]` config sections. For example `DecodeMethod('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. The function isn't available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
-
-Getter methods return a number representing some size in bytes:
-* `GetCompressionMem(method)` - memory required for compression using given `method`
-* `GetMinCompressionMem(method)` - 
-* `GetDecompressionMem(method)` - memory required for decompression
-* `GetMinDecompressionMem(method)` - 
-* `GetDictionary(method)` - dictionary (i.e. how far compressor looks searching for similar data)
-* `GetBlockSize(method)` - block size, i.e. how much data is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP/Dict implementations)
-* `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
-* `GetMaxCompressedSize(method,input_size)` - maximum possible compressed size for given `input_size` when using this `method`. Note that result may depend on method settings, f.e. results for `tor:1` and `tor:5` will be different.
-
-Setter methods return string with modified method:
-* `SetDictionary(method,BYTES)` - set method dictionary
-* `SetBlockSize(method,BYTES)` - set compression block size
-* `SetCompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for compression
-* `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction. It may be used on extraction since it modifies method without losing compatibility with compressed data. This setter can only reduce number of additional threads and buffers used for decompression. Current implementation can reduce `4x4` and `grzip` settings up to `:t1:i0`, but can't modify any other compression methods.
-* `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possibly with limited speed (i.e. using `:t1:i0` setting for `4x4` and `grzip`). It should be used only on compression stage since it can return method incompatible with original. This function can reduce dictionary, block size and so on.
-
-If some concept (i.e. dictionary or block size) isn't supported by given algorithm, getter methods will return 0, and setter methods will return original method. Note that setters can modify method string since it always goes through the parsing and pretty-printing transfromations.
-
-Also note that `cmethod` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
