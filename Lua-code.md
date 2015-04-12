@@ -282,11 +282,11 @@ print (GetCompressionMem("lzma:1g:max") / 1e9 .. ' GB')
 print (SetCompressionMem("lzma:1g:max",1e9))
 print (GetMaxCompressedSize("lzma", 1e9))
 onPostOption (function ()
-    print (decode_method("exe2+4xb"))
+    print (DecodeMethod("exe2+4xb"))
 end)
 ```
 
-`decode_method` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `decode_method('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. The function isn't available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
+`DecodeMethod` expands abbreviated name of compressor or sequence of compressors according to rules specified in `[Compression methods]` config sections. For example `DecodeMethod('exe2+4xb') == 'dispack070+delta+4x4:lzma:96mb:normal:16:mc8'`. The function isn't available until all options are parsed (i.e. you can use it only on option post-processing stage or later).
 
 Getter methods return a number representing some size in bytes:
 * `GetCompressionMem(method)` - memory required for compression using given `method`
