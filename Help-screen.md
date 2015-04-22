@@ -1,5 +1,5 @@
 ```
-FreeArc'Next v0.11 (2015-04-11 by Bulat.Ziganshin@gmail.com)
+FreeArc'Next v0.11 (2015-04-22 by Bulat.Ziganshin@gmail.com)
 Usage: fa COMMAND ARCHIVE [OPTION...] FILES/DIRS/@LISTFILES...
 
 Commands:
@@ -51,6 +51,7 @@ Options:
                --print-config           display built-in definitions of compression methods
                --profiler               print internal profiling stats
                --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
+               --save-sha-hashes        store in the archive SHA-256 hashes of the chunks
 
 PLEASE DON'T USE THE PROGRAM IN PRODUCTION ENVIRONMENT SINCE THE ARCHIVE FORMAT IS NOT YET STABLE
 ```
