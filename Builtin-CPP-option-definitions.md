@@ -18,7 +18,7 @@ This is the C++ option definitions code as included in FA 0.11. The first column
         {"no_data",          no_data,                  0, {"",             "--no-data",     "--nodata"},      "don't write compressed data to the archive"},
         {"no_dir",           no_dir,                   0, {"",             "--no-dir",      "--nodir"},       "don't write archive directory"},
         {"no_check",         no_check,                 0, {"",             "--no-check",    "--nocheck"},     "don't check SHA-256 hashes of extracted data"},
-        {"save_sha_hashes",  save_sha_hashes,          0, {"",             "--save-sha-hashes"},              "save SHA-256 chunk hashes to the archive"},
+        {"save_sha_hashes",  save_sha_hashes,          0, {"",             "--save-sha-hashes"},              "store in the archive SHA-256 hashes of the chunks"},
         {"profiler",         profiler,                 0, {"",             "--profiler"},                     "print internal profiling stats"},
         {"print_config",     print_config,             0, {"",             "--print-config"},                 "display built-in definitions of compression methods"},
         {"threads",          num_threads,              0, {"-mtNUM",       "--threads=NUM"},                  "worker threads (default: DEFAULT_VALUE)"},
