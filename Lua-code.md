@@ -41,7 +41,7 @@ Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
 * arcname - archive name as specified at the command line
 * filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
-* other fields holding values of corresponding options: cgroups, cmethod, config_env, config_file, dedup, num_threads, io_threads, num_buffers, ratio, cache_size, buffer_size, chunk_size, min_chunk, logfile, workdir, diskpath, sort_order, group_file, recursive, answer_yes, overwrite, test, keep_broken, dirs, no_dirs, no_warnings, no_read, no_write, no_data, no_dir, no_check, print_config, profiler
+* other fields holding values of corresponding options: cgroups, cmethod, config_env, config_file, dedup, num_threads, io_threads, num_buffers, ratio, cache_size, buffer_size, chunk_size, min_chunk, logfile, workdir, diskpath, sort_order, group_file, recursive, answer_yes, overwrite, test, keep_broken, dirs, no_dirs, no_warnings, no_read, no_write, no_data, no_dir, no_check, save_sha_hashes, print_config, profiler
 
 
 <a name="compression-method"/>
