@@ -17,11 +17,18 @@ With `-dup` option, full-archive deduplication is performed. It works like ZPAQ,
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
-You can use Lua code to add/change/remove options, execute actions on the operation start, on warnings and errors.
-including analysis of perfromed operation and option settings.
+You can use Lua code to add/change/remove options, execute actions on operation start/finish, on warnings and errors.
+including analysis of perfromed operation and option settings. FA automatically executes Lua code in `fa.ini` contained in sections headed with `[Lua code]`.
 
 Half of program options are already implemented by the built-in Lua code,
-and you can see this code in order to learn how to program your own options. 
+and you can browse this code in order to learn how to add your own options. 
 
-`--lua-filter` option allows to select files to process with arbitrary predicate programmed in Lua, f.e. 
-`fa.exe a archive --lua-filter="size>100 and size<1000"` processes only files of 101...999 bytes.
+`--lua-filter` option allows to select files to process with arbitrary Lua predicate, f.e. 
+`fa a archive --lua-filter="size>100 and size<1000"` limits operation to files of 101...999 bytes.
+
+### Prefetching
+12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed of compression of lots of small files by prefetching them into extra buffers in parallel with compression operation.
+
+Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read ahead as much data as the size of OS cache. My behcmarks shows that new technique allows FA to outperform fastest NanoZip compression modes in real operation with SSD.
+
+Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amound should fir into OS cache available due operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
