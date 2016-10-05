@@ -38,7 +38,7 @@ Description of all parameters:
 - :t64 = target length AKA fast bytes - acceptable match size (only for optimal parser AKA btopt strategy) : larger == more compression, slower
 - :s7  = parsing strategy: fast=1, dfast=2, greedy=3, lazy=4, lazy2=5, btlazy2=6, btopt=7
 
-By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use default values as specified in the [table](https://github.com/facebook/zstd/blob/83543a7b26f8130ede672628d86c063d9a6c3f38/lib/compress/zstd_compress.c#L3044)".
+By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use default values as specified in the [table](https://github.com/facebook/zstd/blob/v1.1.0/lib/compress/zstd_compress.c#L3044)".
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
