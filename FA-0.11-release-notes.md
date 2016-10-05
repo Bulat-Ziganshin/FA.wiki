@@ -3,7 +3,12 @@ FA 0.11 has the following major drawbacks:
 - existing archives cannot be modified, only archive creation is supported
 - on archive extraction, entire archive is decompressed in memory (it cannot skip solid blocks not required for current operation)
 
-Other missing features can be seen from comparison of command/option sets. The remaining sections briefly describe new features in FA'Next compared to FreeArc.
+Other missing features can be seen from comparison of command/option sets. The remaining sections briefly describe new features in FA'Next compared to FreeArc:
+- [32 & 64 bit, Windows and Linux versions](#32--64-bit-windows-and-linux-versions)
+- [Deduplication](#deduplication)
+- [ZSTD support](#zstd-support)
+- [Lua programming](#lua-programming)
+- [Prefetching](#prefetching)
 
 ### 32 & 64 bit, Windows and Linux versions
 At last!!! 64-bit executables mean that you can use memory-hungry compression methods. In particular, LZMA now supports dictionaries up to 4000mb.
