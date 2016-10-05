@@ -42,14 +42,13 @@ By default, compression level parameter is set to 1, and other parameters are se
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
-You can use Lua code to add/change/remove options, execute actions on operation start/finish, on warnings and errors.
-including analysis of perfromed operation and option settings. FA automatically executes Lua code in `fa.ini` contained in sections headed with `[Lua code]`.
+You can use Lua code to add/change/remove options, execute actions on operation start/finish, on warnings and errors,
+including analysis of operation being performed and option settings. FA automatically executes `[Lua code]` sections from your `fa.ini`.
 
-Half of program options are already implemented by the built-in Lua code,
-and you can browse this code in order to learn how to add your own options. 
+Part of program options are already implemented by the built-in Lua code,
+and you can [browse this code](Builtin-Lua-option-definitions) in order to learn how to add your own options. 
 
-`--lua-filter` option allows to select files to process with arbitrary Lua predicate, f.e. 
-`fa a archive --lua-filter="size>100 and size<1000"` limits operation to files of 101...999 bytes.
+[`--lua-filter` option](Lua-code#file-filtering) allows to select files to process with arbitrary Lua predicate.
 
 ### Prefetching
 12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed, when lots of small files are compressed, by prefetching them into large buffer (so-called read-ahead cache) in parallel with compression operation.
