@@ -6,9 +6,9 @@ FA 0.11 has the following major drawbacks:
 Other missing features can be seen from comparison of command/option sets. The remaining sections briefly describe new features in FA'Next compared to FreeArc.
 
 ### 32 & 64 bit, Windows and Linux versions
-At last!!!
+At last!!! 64-bit executables mean that you can use memory-hungry compression methods. In particular, LZMA now supports dictionaries up to 4000mb.
 
-64-bit Windows version also supports CLS DLLs. "foo" compression method tries to load cls64-foo.dll and then cls-foo.dll in 64-bit executable, while in 32-bit executable it tries cls32-foo.dll and then cls-foo.dll.
+FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls64-foo.dll and then cls-foo.dll in 64-bit executable, while in 32-bit executable it tries cls32-foo.dll and then cls-foo.dll.
 
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
@@ -54,7 +54,7 @@ and you can browse this code in order to learn how to add your own options.
 ### Prefetching
 12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed, when lots of small files are compressed, by prefetching them into large buffer (so-called read-ahead cache) in parallel with compression operation.
 
-Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read-ahead as much data as OS cache can hold. My behcmarks shows that new technique allows FA to outperform fastest NanoZip compression modes in real SSD operation.
+Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read-ahead as much data as OS cache can hold. My benchmarks show that new technique allows FA to outperform fastest NanoZip compression modes in real SSD operation.
 
 Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amount should fit into OS cache available during operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
 
