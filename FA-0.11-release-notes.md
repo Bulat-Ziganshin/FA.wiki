@@ -13,14 +13,16 @@ FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
-In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicated chunks are eliminated, the remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
+In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicated chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
 
-By default, chunks are deduplicated using very fast VMAC hashing algorithm, and hashes aren't stored to the archive. `--save-sha-hashes` option uses SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. You can disable SHA-256 hashes checking on extraction with `--no-check` option.
+FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--ratio` option skips incompressible blocks.
+-               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
 
 to do: describe options:
 -  -miNUM       --io-threads=NUM         I/O threads
 -  -tNUM        --threads=NUM            worker threads (default: 8)
--               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
+
+By default, chunks are deduplicated using very fast VMAC hashing algorithm, and hashes aren't stored to the archive. `--save-sha-hashes` option uses SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. You can disable SHA-256 hashes checking on extraction with `--no-check` option.
 
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
@@ -59,6 +61,3 @@ Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread pref
 Prefetching can be disabled with `--prefetch-` option.
 
 FA also includes the traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of the read-ahead cache.
-
-### New options
-to do: describe new options
