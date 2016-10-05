@@ -18,6 +18,8 @@ FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
+Full-archive deduplication is useful alternative to REP filter. Usually, replacing REP with deduplication makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and isn't known until archive is created.
+
 In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicated chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
 
 FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--ratio` option skips incompressible blocks.
@@ -25,9 +27,7 @@ FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--rati
 
 `--threads` option selects number of worker threads performing CPU-intensive deduplication and compression operations (default==number of CPU threads), `--io-threads` option specifies number of I/O threads.
 
-By default, chunks are deduplicated using very fast VMAC hashing algorithm, and hashes aren't stored to the archive. `--save-sha-hashes` option uses SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. You can disable SHA-256 hashes checking on extraction with `--no-check` option.
-
-Full-archive deduplication is useful alternative to REP filter. Usually, it makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and will be known only after archive was created.
+By default, chunks are deduplicated using very fast VMAC hashing algorithm, and these hashes aren't stored in the archive. `--save-sha-hashes` option employs SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. Even if archive contains SHA-256 hashes, you can disable their checking on extraction with `--no-check` option.
 
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
