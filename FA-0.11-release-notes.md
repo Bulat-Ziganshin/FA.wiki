@@ -16,7 +16,7 @@ FA implements ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
 ### Lua programming
-Major new feature of FA is its [Lua programmability](../Lua-code).
+Major new feature of FA is its [Lua programmability](Lua-code).
 You can use Lua code to add/change/remove options, execute actions on the operation start, on warnings and errors.
 including analysis of perfromed operation and option settings.
 
