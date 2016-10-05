@@ -9,11 +9,11 @@ At last!!!
 
 64-bit Windows version also supports CLS DLLs. "foo" compression method tries to load cls64-foo.dll and then cls-foo.dll in 64-bit executable, while in 32-bit executable it tries cls32-foo.dll and then cls-foo.dll.
 
-### ZSTD support
-FA implements ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
-
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
+
+### ZSTD support
+FA implements ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
@@ -29,6 +29,6 @@ and you can browse this code in order to learn how to add your own options.
 ### Prefetching
 12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed of compression of lots of small files by prefetching them into extra buffers in parallel with compression operation.
 
-Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read ahead as much data as the size of OS cache. My behcmarks shows that new technique allows FA to outperform fastest NanoZip compression modes in real operation with SSD.
+Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read-ahead as much data as the size of OS cache. My behcmarks shows that new technique allows FA to outperform fastest NanoZip compression modes in real SSD operation.
 
-Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amound should fir into OS cache available due operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
+Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amount should fit into OS cache available during operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
