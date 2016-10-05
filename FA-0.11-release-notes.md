@@ -17,10 +17,10 @@ to do: describe options
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
 
-Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`. By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use default values as specified in the [table](https://github.com/facebook/zstd/blob/83543a7b26f8130ede672628d86c063d9a6c3f38/lib/compress/zstd_compress.c#L3044)".
+Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`.
 
 Description of all parameters:
-- :19  = compression level (profile), 1..22
+- :19  = compression level (profile), 1..22 : larger == more compression
 - :d4m = dictionary size in bytes, AKA largest match distance : larger == more compression, more memory needed during compression and decompression
 - :c1m = fully searched segment : larger == more compression, slower, more memory (useless for fast strategy)
 - :h4m = hash size in bytes : larger == faster and more compression, more memory needed during compression
@@ -29,6 +29,7 @@ Description of all parameters:
 - :t64 = target length AKA fast bytes - acceptable match size (only for optimal parser AKA btopt strategy) : larger == more compression, slower
 - :s7  = parsing strategy: fast=1, dfast=2, greedy=3, lazy=4, lazy2=5, btlazy2=6, btopt=7
 
+By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use default values as specified in the [table](https://github.com/facebook/zstd/blob/83543a7b26f8130ede672628d86c063d9a6c3f38/lib/compress/zstd_compress.c#L3044)".
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
