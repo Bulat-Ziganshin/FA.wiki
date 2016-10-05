@@ -17,7 +17,17 @@ to do: describe options
 ### ZSTD support
 FA implements ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
 
-to do: describe params
+Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`
+
+Description of all parameters:
+- :19  = compression level (profile), 1..22
+- :d4m = dictionary size in bytes, AKA largest match distance : larger == more compression, more memory needed during compression and decompression
+- :c1m = fully searched segment : larger == more compression, slower, more memory (useless for ZSTD_fast)
+- :h4m = hash size in bytes : larger == faster and more compression, more memory needed during compression
+- :l16 = chain length, AKA number of searches : larger == more compression, slower
+- :b4  = minimum match length : larger == faster decompression, sometimes less compression
+- :t64 = target length AKA fast bytes - acceptable match size (only for optimal parser AKA ZSTD_btopt) : larger == more compression, slower
+- :s7  = Strategy: ZSTD_fast=1, ZSTD_dfast=2, ZSTD_greedy=3, ZSTD_lazy=4, ZSTD_lazy2=5, ZSTD_btlazy2=6, ZSTD_btopt=7
 
 ### Lua programming
 Major new feature of FA is its [Lua programmability](Lua-code).
@@ -31,13 +41,15 @@ and you can browse this code in order to learn how to add your own options.
 `fa a archive --lua-filter="size>100 and size<1000"` limits operation to files of 101...999 bytes.
 
 ### Prefetching
-12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed of compression of lots of small files by prefetching them into extra buffers in parallel with compression operation.
+12 years ago FreeArc pioneered reading-ahead technique that significantly improved speed, when lots of small files are compressed, by prefetching them into large buffer (so-called read-ahead cache) in parallel with compression operation.
 
 Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read-ahead as much data as OS cache can hold. My behcmarks shows that new technique allows FA to outperform fastest NanoZip compression modes in real SSD operation.
 
 Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amount should fit into OS cache available during operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
 
 Prefetching can be disabled with `--prefetch-` option.
+
+FA also includes traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of read-ahead cache.
 
 ### New options
 to do: describe new options
