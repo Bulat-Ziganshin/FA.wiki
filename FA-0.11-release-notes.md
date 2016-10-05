@@ -23,13 +23,11 @@ In deduplication mode, input data are split into fixed-size buffers (`--bufsize`
 FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--ratio` option skips incompressible blocks.
 -               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
 
-to do: describe options:
--  -miNUM       --io-threads=NUM         I/O threads
--  -tNUM        --threads=NUM            worker threads (default: 8)
+`--threads` option selects number of worker threads performing CPU-intensive deduplication and compression operations (default==number of CPU threads), `--io-threads` option specifies number of I/O threads.
 
 By default, chunks are deduplicated using very fast VMAC hashing algorithm, and hashes aren't stored to the archive. `--save-sha-hashes` option uses SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. You can disable SHA-256 hashes checking on extraction with `--no-check` option.
 
-Full-archive deduplication is useful alternative to REP filter. Usually, the compression ratio is worser, but decompression memory is lower. In my own experiment, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression, cannot be controlled, and will be known only after archive was created.
+Full-archive deduplication is useful alternative to REP filter. Usually, it makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and will be known only after archive was created.
 
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
