@@ -17,7 +17,7 @@ to do: describe options
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
 
-Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`. By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use fedault values as specified in the [table](https://github.com/facebook/zstd/blob/83543a7b26f8130ede672628d86c063d9a6c3f38/lib/compress/zstd_compress.c#L3038)".
+Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`. By default, compression level parameter is set to 1, and other parameters are set to 0, that means "use default values as specified in the [table](https://github.com/facebook/zstd/blob/83543a7b26f8130ede672628d86c063d9a6c3f38/lib/compress/zstd_compress.c#L3044)".
 
 Description of all parameters:
 - :19  = compression level (profile), 1..22
