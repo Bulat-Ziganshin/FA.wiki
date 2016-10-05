@@ -18,9 +18,9 @@ FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
-Full-archive deduplication is useful alternative to REP filter. Usually, replacing REP with deduplication makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and isn't known until archive is created.
+Full-archive deduplication is useful alternative to REP filter. Usually, replacing REP with deduplication makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and isn't known until archive is created. The decompression uses Future-LZ algorithm previously developed for SREP.
 
-In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicated chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
+In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicate chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
 
 FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--ratio` option skips incompressible blocks.
 -               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
@@ -61,7 +61,7 @@ and you can [browse this code](Builtin-Lua-option-definitions) in order to learn
 
 Now FA improves this technique by prefetching directly into OS cache. This avoids extra memory copy operation, avoids allocation of extra buffer in application and allows to read-ahead as much data as OS cache can hold. My benchmarks show that new technique allows FA to outperform fastest NanoZip compression modes in real SSD operation.
 
-Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, 8 threads - for SSD, and lookahead amount should fit into OS cache available during operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
+Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread prefetching up to 256 MB. `--prefetch` option without parameters is equivalent to `--prefetch:8:2gb`. Overall, 1 thread is optimal for HDD, multiple threads - for SSD, and lookahead amount should fit into OS cache available during operation. Automatic tuning of this option may be a good application of [Lua programming](#lua-programming).
 
 Prefetching can be disabled with `--prefetch-` option.
 
