@@ -1,7 +1,7 @@
 FA 0.11 has the following major drawbacks:
-- .arc format isn't supported (support planned for FA 0.12)
+- .arc format isn't yet supported (sheduled for FA 0.12)
 - existing archives cannot be modified, only archive creation is supported
-- on archive extraction, entire archive is decompressed in memory
+- on archive extraction, entire archive is decompressed in memory (it cannot skip solid blocks not required for current operation)
 
 Other missing features can be seen from comparison of command/option sets. The remaining sections briefly describe new features in FA'Next compared to FreeArc.
 
@@ -13,15 +13,14 @@ FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
+In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicated chunks are eliminated, the remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
+
+By default, chunks are deduplicated using very fast VMAC hashing algorithm, and hashes aren't stored to the archive. `--save-sha-hashes` option uses SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. You can disable SHA-256 hashes checking on extraction with `--no-check` option.
+
 to do: describe options:
--  -bBYTES      --bufsize=BYTES          buffer size
--  -cBYTES      --chunk=BYTES            average chunk size (default: 4kb)
 -  -miNUM       --io-threads=NUM         I/O threads
 -  -tNUM        --threads=NUM            worker threads (default: 8)
--               --min-chunk=BYTES        minimum chunk size (default: 48b)
--               --no-check               don't check SHA-256 hashes of extracted data
 -               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
--               --save-sha-hashes        store in the archive SHA-256 hashes of the chunks
 
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
