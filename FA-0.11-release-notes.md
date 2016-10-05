@@ -1,6 +1,7 @@
 FA 0.11 has the following major drawbacks:
 - .arc format isn't supported (support planned for FA 0.12)
 - existing archives cannot be modified, only archive creation is supported
+- on archive extraction, entire archive is decompressed in memory
 
 Other missing features can be seen from comparison of command/option sets. The remaining sections briefly describe new features in FA'Next compared to FreeArc.
 
@@ -12,7 +13,15 @@ At last!!!
 ### Deduplication
 With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups.
 
-to do: describe options
+to do: describe options:
+-  -bBYTES      --bufsize=BYTES          buffer size
+-  -cBYTES      --chunk=BYTES            average chunk size (default: 4kb)
+-  -miNUM       --io-threads=NUM         I/O threads
+-  -tNUM        --threads=NUM            worker threads (default: 8)
+-               --min-chunk=BYTES        minimum chunk size (default: 48b)
+-               --no-check               don't check SHA-256 hashes of extracted data
+-               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
+-               --save-sha-hashes        store in the archive SHA-256 hashes of the chunks
 
 ### ZSTD support
 FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
@@ -51,7 +60,7 @@ Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread pref
 
 Prefetching can be disabled with `--prefetch-` option.
 
-FA also includes traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of read-ahead cache.
+FA also includes the traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of the read-ahead cache.
 
 ### New options
 to do: describe new options
