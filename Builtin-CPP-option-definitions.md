@@ -35,4 +35,68 @@ This is the C++ option definitions code as included in FA 0.11. The first column
         {"solid",            ParseSolidOption,         0, {"-sGROUPING",   "--solid=GROUPING"},               "group files into solid blocks"},
         {"ratio",            ParseRatio,               0, {"",             "--ratio=PERCENTS"},               "automatically store blocks with order-0 entropy >PERCENTS% ("+std::to_string(int(ratio))+" by default)"},
         {"overwrite",        ParseOverwiteMode,        0, {"-oMODE",       "--overwrite=MODE"},               "existing files overwrite MODE (+/-/p)"},
+
+    // Provide access to TOptions fields as command.* fields in the Lua
+    lua.register_var("cmd",             cmd);
+    lua.register_var("arcname",         arcname);
+    lua.register_var("filenames",       filenames);
+    lua.register_var("cgroups",         compression_groups);
+    lua.register_var("cmethod",         compression_method);
+    lua.register_var("config_env",      config_env);
+    lua.register_var("config_file",     config_file);
+    lua.register_var("dedup",           deduplication_mode);
+    lua.register_var("num_threads",     num_threads);
+    lua.register_var("io_threads",      io_threads);
+    lua.register_var("num_buffers",     num_buffers);
+    lua.register_var("ratio",           ratio);
+    lua.register_var("cache_size",      cache_size);
+    lua.register_var("buffer_size",     buffer_size);
+    lua.register_var("chunk_size",      chunk_size);
+    lua.register_var("min_chunk",       min_chunk);
+    lua.register_var("prefetch_threads",prefetch_threads);
+    lua.register_var("prefetch_cache",  prefetch_cache);
+    lua.register_var("logfile",         logfile);
+    lua.register_var("workdir",         workdir);
+    lua.register_var("diskpath",        diskpath);
+    lua.register_var("sort_order",      sort_order);
+    lua.register_var("group_file",      group_file);
+    lua.register_var("recursive",       recursive);
+    lua.register_var("answer_yes",      answer_yes);
+    lua.register_var("overwrite",       overwrite);
+    lua.register_var("test",            test);
+    lua.register_var("keep_broken",     keep_broken);
+    lua.register_var("dirs",            dirs);
+    lua.register_var("no_dirs",         no_dirs);
+    lua.register_var("no_warnings",     no_warnings);
+    lua.register_var("no_read",         no_read);
+    lua.register_var("no_write",        no_write);
+    lua.register_var("no_data",         no_data);
+    lua.register_var("no_dir",          no_dir);
+    lua.register_var("no_check",        no_check);
+    lua.register_var("save_sha_hashes", save_sha_hashes);
+    lua.register_var("print_config",    print_config);
+    lua.register_var("profiler",        profiler);
+
+    // Register services for Lua scripts
+    lua.register_var("AllocTopDown", AllocTopDown);
+    std::function<void (std::string)> SetLargePageMode = [&] (std::string mode) {
+             if (mode=="DEFAULT")  DefaultLargePageMode = DEFAULT;
+        else if (mode=="FORCE")    DefaultLargePageMode = FORCE;
+        else if (mode=="DISABLE")  DefaultLargePageMode = DISABLE;
+        else if (mode=="TRY")      DefaultLargePageMode = TRY;
+        else if (mode=="MALLOC")   DefaultLargePageMode = MALLOC;
+    };
+    lua.register_("SetLargePageMode", SetLargePageMode);
+
+    std::function<void (std::string, int, std::string, std::string, luabridge::LuaRef, luabridge::LuaRef)> ModifyOption_  =
+        boost::bind (ModifyOption, ref(options), _1, _2, _3, _4, _5, _6);
+    lua.register_("ModifyOption", ModifyOption_);
+
+    std::function<LongMemSize (const char*, const char*, LongMemSize param)> CompressionService_  =
+        [](const char* method, const char* what, LongMemSize param)  {return CompressionService((char*)method, (char*)what, param);};
+    lua.register_("CompressionService", CompressionService_);
+
+    std::function<std::string (const char*, const char*, LongMemSize param)> CompressionModify_  =
+        [](const char* method, const char *what, LongMemSize param)  {return CompressionModify(method, what, param);};
+    lua.register_("CompressionModify", CompressionModify_);
 ```
