@@ -150,9 +150,9 @@ As you see, `FileFilter` handler receives information about the file - path-stri
 
 The alternative way to define the same filter is `AddFileFilter('size < 1024')`. The `AddFileFilter` function accepts only one expression for the `return` statement, but it's more efficient - all the expressions registered with this function are combined together to produce just one filter function and that makes the filtering faster.
 
-The builtin option `--lua-filter`/`-f` allows to filter files with Lua code:
+The builtin option `--filter`/`-f` allows to filter files with Lua code:
 
-    fa a arc "--lua-filter= return size < 1e6"   "-f size>1000"
+    fa a arc "--filter= return size < 1e6"   "-f size>1000"
 
 
 <a name="options"/>
