@@ -1,6 +1,6 @@
 [Lua code](Lua code)
 
-[Release notes](FA 0.11: release notes)
+[Release notes](https://github.com/Bulat-Ziganshin/FA/wiki/FA-0.11:-release-notes)
 
 
 FA 0.11
