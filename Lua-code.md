@@ -19,7 +19,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
 
-* all built-in Lua functions plus a few functions defined by the [[builtin Lua code|Builtin-Lua-startup-code]]
+* all built-in Lua functions plus a few functions defined by the [[builtin Lua code|FA 0.11 builtin Lua startup code]]
 * read/write access to values of C++ options as pseudo-fields of the `command` table
 * read/write access to values of Lua options as fields of the `optvalue` table
 
@@ -95,7 +95,7 @@ If some concept (i.e. dictionary or block size) isn't supported by given algorit
 
 Also note that `compression_methods` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
 
-These functions are enough to implement options -lc, -ld, -md, -mm, -ms. You can learn how to deal with compression method looking at [[-mc implementation|Builtin-Lua-option-definitions]].
+These functions are enough to implement options -lc, -ld, -md, -mm, -ms. You can learn how to deal with compression method looking at [[-mc implementation|FA 0.11 builtin Lua option definitions]].
 
 
 <a name="events"/>
@@ -182,7 +182,7 @@ If you know the option name, you can:
 * modify the textual part of option definition by calling `AddOption(name, [priority,] prefixes, description)`. `Priority` may be omitted and defaults to 0.
 * remove the option by calling `RemoveOption(name)`
 
-Here you can find [[names of C++ options|Builtin-CPP-option-definitions]] and [[names of builtin Lua options|Builtin-Lua-option-definitions]].
+Here you can find [[names of C++ options|FA 0.11 builtin CPP option definitions]] and [[names of builtin Lua options|FA 0.11 builtin Lua option definitions]].
 
 
 <a name="options-high-level"/>
