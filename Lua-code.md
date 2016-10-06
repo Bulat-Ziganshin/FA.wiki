@@ -1,6 +1,6 @@
 FA reads configuration information only from FA.INI (unlike ARC.EXE that reads all ARC\*.INI files), that should be placed to the same directory as FA executable. FA.INI has exactly the same structure as ARC.INI, plus allows to write Lua code in sections with headings `[Lua code*]`.
 
-FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|FA%200.11%20builtin%20Lua%20option%20definitions]] of options defined with Lua code. As of FA 0.11, `11 of 45` options are defined in Lua, including 100-line long `-mc` implementation.
+FA contains builtin configuration file that you can display with `fa --print-config`. Its `[Lua code]` section provides [[examples|FA 0.11 builtin Lua option definitions]] of options defined with Lua code. As of FA 0.11, `11 of 45` options are defined in Lua, including 100-line long `-mc` implementation.
 
 * [What you can do with Lua code](#code)  
 * [Handling the compression method](#compression-method)  
