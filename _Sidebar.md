@@ -1,6 +1,6 @@
 [Lua code](Lua code)
 
-[Release notes](FA 0.11: Release notes)
+[Release notes](FA 0.11: release notes)
 
 
 FA 0.11
