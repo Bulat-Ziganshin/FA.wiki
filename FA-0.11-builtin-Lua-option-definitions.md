@@ -25,7 +25,7 @@ function(filespecs)
     end
 end)
 
-AddOption('lua_filter', '-fEXPR --lua-filter=EXPR', 'filter files by Lua expression employing vars name, type, size, time and attr',
+AddOption('filter', '-fEXPR --filter=EXPR', 'filter files by Lua expression employing vars name, type, size, time and attr',
 OPTION_LIST,
 function(filters)
     for _,filter in ipairs(filters) do
@@ -49,8 +49,37 @@ end)
 AddOption('crc_only', '--crc-only --crconly', "save/check CRC, but don't store data",
 OPTION_BOOL,
 function()
-    command.cgroups = {""}
-    command.cmethod = {CRC_ONLY_COMPRESSION}
+    command.compression_groups  = {""}
+    command.compression_methods = {CRC_ONLY_COMPRESSION}
+end)
+
+AddOption('large_page_mode', '-slpMODE', 'set large page mode (TRY(default), FORCE(+), DISABLE(-), MALLOC)',
+OPTION_STRING,
+function(mode)
+    if mode==''  then mode = 'TRY' end
+    if mode=='-' then mode = 'DISABLE' end
+    if mode=='+' then mode = 'FORCE' end
+    SetLargePageMode(mode)
+end)
+
+AddOption('prefetch', '--prefetch[PARAMS]', 'prefetching to the OS file cache (:1g:8 means read 1GB ahead using 8 threads)',
+OPTION_STRING,
+function(params)
+    if params==''   then params = '2g:8' end
+    if params=='-'  then params = '0' end
+    for word in params:gmatch('([^:=/,;]+)') do
+        local n = parse_num(word)
+        if n then
+            command.prefetch_threads = n
+        else
+            local size = parse_mem(word,'b')
+            if size then
+                command.prefetch_cache = size
+            else
+                return 'cannot parse "'..word..'" as number of threads or cache size'
+            end
+        end
+    end
 end)
 
 
@@ -96,14 +125,14 @@ end,
 
 -- Post-processing function
 function()
-    local cgroups, cmethod = command.cgroups, command.cmethod
+    local cgroups, cmethods = command.compression_groups, command.compression_methods
     cgroups[1] = '$default'
 
-    -- Filter cmethod[i] through f if cgroup[i] is in the `groups` list or the list is empty
+    -- Filter cmethods[i] through f if cgroup[i] is in the `groups` list or the list is empty
     local function filter_methods (groups, f)
         for i,group in ipairs(cgroups) do
             if groups==""  or  group:in_list(groups) then
-                cmethod[i] = f(cmethod[i],group)
+                cmethods[i] = f(cmethods[i],group)
             end
         end
     end
@@ -157,12 +186,12 @@ function()
     -- Remove groups whose compression method became empty
     local g,m = {},{}
     cgroups[1] = ''
-    for i,method in ipairs(cmethod) do
+    for i,method in ipairs(cmethods) do
         if method > "" then
             table.insert (g, cgroups[i])
-            table.insert (m, cmethod[i])
+            table.insert (m, cmethods[i])
         end
     end
-    command.cgroups, command.cmethod = g,m
+    command.compression_groups, command.compression_methods = g,m
 end)
 ```
