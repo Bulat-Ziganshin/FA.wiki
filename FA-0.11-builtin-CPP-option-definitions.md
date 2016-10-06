@@ -2,7 +2,7 @@
 This is the C++ option definitions code as included in FA 0.11. The first column shows option names that may be used to modify/remove these builtin options.
 
 ```c++
-{"deduplication",    deduplication_mode,       0, {"-dup",         "--deduplication"},                "global deduplication a-la ZPAQ"},
+{"deduplication_mode", deduplication_mode,     0, {"-dup",         "--deduplication"},                "global deduplication a-la ZPAQ"},
 {"config_env",       config_env,               0, {"-envVAR"},                                        "read default options from environment VAR (default: DEFAULT_VALUE)", true /*for_preparsing*/},
 {"config_file",      config_file,              0, {"-cfgFILE",     "--config=FILE"},                  "use configuration FILE (default: DEFAULT_VALUE)", true /*for_preparsing*/},
 {"remark",           remark,                   0, {"-rem...",      "--rem..."},                       "remark (ignored commentary)"},
@@ -22,7 +22,7 @@ This is the C++ option definitions code as included in FA 0.11. The first column
 {"save_sha_hashes",  save_sha_hashes,          0, {"",             "--save-sha-hashes"},              "store in the archive SHA-256 hashes of the chunks"},
 {"profiler",         profiler,                 0, {"",             "--profiler"},                     "print internal profiling stats"},
 {"print_config",     print_config,             0, {"",             "--print-config"},                 "display built-in definitions of compression methods"},
-{"threads",          num_threads,              0, {"-tNUM",        "--threads=NUM",   "-mtNUM"},      "worker threads (default: DEFAULT_VALUE)"},
+{"num_threads",      num_threads,              0, {"-tNUM",        "--threads=NUM",   "-mtNUM"},      "worker threads (default: DEFAULT_VALUE)"},
 {"io_threads",       io_threads,               0, {"-miNUM",       "--io-threads=NUM"},               "I/O threads"},
 {"cache_size",      {cache_size,  'm'},        0, {"",             "--cache=BYTES"},                  "size of read-ahead cache"},
 {"bufsize",         {buffer_size, 'm'},        0, {"-bBYTES",      "--bufsize=BYTES", "-mbBYTES"},    "buffer size"},
@@ -43,11 +43,11 @@ This is the C++ option definitions code as included in FA 0.11. The first column
 lua.register_var("cmd",             cmd);
 lua.register_var("arcname",         arcname);
 lua.register_var("filenames",       filenames);
-lua.register_var("cgroups",         compression_groups);
-lua.register_var("cmethod",         compression_method);
+lua.register_var("compression_groups", compression_groups);
+lua.register_var("compression_methods", compression_methods);
 lua.register_var("config_env",      config_env);
 lua.register_var("config_file",     config_file);
-lua.register_var("dedup",           deduplication_mode);
+lua.register_var("deduplication_mode", deduplication_mode);
 lua.register_var("num_threads",     num_threads);
 lua.register_var("io_threads",      io_threads);
 lua.register_var("num_buffers",     num_buffers);
