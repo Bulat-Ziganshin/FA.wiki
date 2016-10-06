@@ -41,21 +41,21 @@ Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
 * arcname - archive name as specified at the command line
 * filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
-* other fields holding values of corresponding options: cgroups, cmethod, config_env, config_file, dedup, num_threads, io_threads, num_buffers, ratio, cache_size, buffer_size, chunk_size, min_chunk, logfile, workdir, diskpath, sort_order, group_file, recursive, answer_yes, overwrite, test, keep_broken, dirs, no_dirs, no_warnings, no_read, no_write, no_data, no_dir, no_check, save_sha_hashes, print_config, profiler
+* [other fields holding values of corresponding options](Builtin-CPP-option-definitions)
 
 
 <a name="compression-method"/>
 ## Handling the compression method
 
 Compression method is encoded by two pseudo-fields of `command`:
-* `cgroups` contains list of group names such as "$text", "$bmp" and so
-* `cmethod` contains corresponding sequences of compression methods, such as "exe+lzma:1g"
+* `compression_groups` contains list of group names such as "$text", "$bmp" and so
+* `compression_methods` contains corresponding sequences of compression methods, such as "exe+lzma:1g"
 
 They are filled at the start of option post-processing with values determined from options implemented in C++. For example, for `-m1` compression method, their values will be:
 
 ```lua
-command.cgroups = {'', '$compressed'}
-command.cmethod = {'rep:96mb:256:c256+4x4:tor:3:8mb', 'rep:96mb:256:c256'}
+command.compression_groups = {'', '$compressed'}
+command.compression_methods = {'rep:96mb:256:c256+4x4:tor:3:8mb', 'rep:96mb:256:c256'}
 ```
 
 Since the arrays are synchronized, their lengths will be the same. At the end of option post-processing, their lengths also should be the same, while in-between you can change them in any way. It's strongly recommended to copy their values into local variables and assign final values at the end of processing, due to limited support of C++ variables in Lua.
@@ -93,7 +93,7 @@ Setter methods return string with modified method:
 
 If some concept (i.e. dictionary or block size) isn't supported by given algorithm, getter methods will return 0, and setter methods will return original method. Note that setters can modify method string since it always goes through the parsing and pretty-printing transfromations.
 
-Also note that `cmethod` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
+Also note that `compression_methods` contains compressor sequence strings like "exe+lzma:1g", for processing with getters and setters you need to split them into individual methods with `split_method` and then combine back with `join_method`.
 
 These functions are enough to implement options -lc, -ld, -md, -mm, -ms. You can learn how to deal with compression method looking at [[-mc implementation|Builtin-Lua-option-definitions]].
 
