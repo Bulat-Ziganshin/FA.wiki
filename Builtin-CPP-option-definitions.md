@@ -1,3 +1,4 @@
+### Option names
 This is the C++ option definitions code as included in FA 0.11. The first column shows option names that may be used to modify/remove these builtin options.
 
 ```c++
@@ -35,8 +36,10 @@ This is the C++ option definitions code as included in FA 0.11. The first column
 {"solid",            ParseSolidOption,         0, {"-sGROUPING",   "--solid=GROUPING"},               "group files into solid blocks"},
 {"ratio",            ParseRatio,               0, {"",             "--ratio=PERCENTS"},               "automatically store blocks with order-0 entropy >PERCENTS% ("+std::to_string(int(ratio))+" by default)"},
 {"overwrite",        ParseOverwiteMode,        0, {"-oMODE",       "--overwrite=MODE"},               "existing files overwrite MODE (+/-/p)"},
+```
 
-// Provide access to TOptions fields as command.* fields in the Lua
+### `command.*` pseudofields providing read/write access to values of corresponding C++ options
+```c++
 lua.register_var("cmd",             cmd);
 lua.register_var("arcname",         arcname);
 lua.register_var("filenames",       filenames);
@@ -76,8 +79,10 @@ lua.register_var("no_check",        no_check);
 lua.register_var("save_sha_hashes", save_sha_hashes);
 lua.register_var("print_config",    print_config);
 lua.register_var("profiler",        profiler);
+```
 
-// Register services for Lua scripts
+### C++ services provided to Lua scripts
+```c++
 lua.register_var("AllocTopDown", AllocTopDown);
 std::function<void (std::string)> SetLargePageMode = [&] (std::string mode) {
          if (mode=="DEFAULT")  DefaultLargePageMode = DEFAULT;
