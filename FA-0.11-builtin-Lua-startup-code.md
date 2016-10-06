@@ -4,6 +4,9 @@ This is the Lua startup code as included in FA 0.11. You can find actual version
 --[[ **********************************************************************************************************************************
 *** Utility functions *****************************************************************************************************************
 *************************************************************************************************************************************]]
+
+kb,mb,gb,tb = 1024, 1024^2, 1024^3, 1024^4
+
 function wildcard2pattern(wildcard)
     return '^' .. wildcard:gsub('%p','%%%0'):gsub('%%%*','.*'):gsub('%%%?','.') .. '$'
 end
@@ -194,6 +197,8 @@ OPTION_BYTES     = 'b'
 OPTION_KILOBYTES = 'k'
 OPTION_MEGABYTES = 'm'
 OPTION_GIGABYTES = 'g'
+OPTION_TERABYTES = 't'
+OPTION_PETABYTES = 'p'
 OPTION_POWER     = '^'
 OPTION_NUMBER    = '%'
 OPTION_STRING    = '$'
