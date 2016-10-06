@@ -41,7 +41,7 @@ Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
 * arcname - archive name as specified at the command line
 * filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
-* [other fields holding values of corresponding C++ options](Builtin-CPP-option-definitions)
+* [[other fields holding values of corresponding C++ options|FA 0.11 builtin CPP option definitions]]
 
 
 <a name="compression-method"/>
