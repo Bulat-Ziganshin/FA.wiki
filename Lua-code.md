@@ -51,7 +51,7 @@ Services provided by C++ code:
 * GetPhysicalMemory() is a total RAM size, in bytes
 * GetAvailablePhysicalMemory() is a current free RAM size, in bytes
 * GetGlobalTime() returns wall-clock time in seconds since some moment
-* GetCPUTime() returns number of seconds spent in this process
+* GetCpuTime() returns number of seconds spent in this process
 * SetLargePageMode(mode) sets the large page mode to one of: "DEFAULT", "TRY", "FORCE", "DISABLE", "MALLOC"
 * AllocTopDown is a boolean variable, true = allocate large memory blocks in BigAlloc() starting from memory top
 
