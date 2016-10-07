@@ -22,6 +22,7 @@ Lua code provided in config file is executed at the program start, right after e
 * all built-in Lua functions plus a few functions defined by the [[builtin Lua code|FA 0.11 builtin Lua startup code]]
 * read/write access to values of C++ options as pseudo-fields of the `command` table
 * read/write access to values of Lua options as fields of the `optvalue` table
+* services provided by C++ code
 
 "C++ options" and "Lua options" refer to options defined by C++ and Lua code, respectively.
 
@@ -41,7 +42,18 @@ Pseudo-fields of the `command` table:
 * cmd - command name (a,add,x...)
 * arcname - archive name as specified at the command line
 * filenames - filenames specified in the command line (contents of listfiles is substituted instead of `@listfile` items)
-* [[other fields holding values of corresponding C++ options|FA 0.11 builtin CPP option definitions]]
+* [[other pseudofields providing read/write access to values of corresponding C++ options|FA 0.11 builtin CPP option definitions#fields]]
+
+
+Services provided by C++ code:
+* FA_VERSION() returns FA version number as string, f.e. "0.11"
+* GetCpuThreads() is a number of threads that may run simultaneously on this box
+* GetPhysicalMemory() is a total RAM size, in bytes
+* GetAvailablePhysicalMemory() is a current free RAM size, in bytes
+* GetGlobalTime() returns wall-clock time in seconds since some moment
+* GetCPUTime() returns number of seconds spent in this process
+* SetLargePageMode(mode) sets the large page mode to one of: "DEFAULT", "TRY", "FORCE", "DISABLE", "MALLOC"
+* AllocTopDown is a boolean variable, true = allocate large memory blocks in BigAlloc() starting from memory top
 
 
 <a name="compression-method"/>
