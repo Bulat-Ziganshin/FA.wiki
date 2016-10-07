@@ -83,25 +83,33 @@ lua.register_var("profiler",        profiler);
 
 ### C++ services provided to Lua scripts
 ```c++
-lua.register_var("AllocTopDown", AllocTopDown);
-std::function<void (std::string)> SetLargePageMode = [&] (std::string mode) {
-         if (mode=="DEFAULT")  DefaultLargePageMode = DEFAULT;
-    else if (mode=="FORCE")    DefaultLargePageMode = FORCE;
-    else if (mode=="DISABLE")  DefaultLargePageMode = DISABLE;
-    else if (mode=="TRY")      DefaultLargePageMode = TRY;
-    else if (mode=="MALLOC")   DefaultLargePageMode = MALLOC;
-};
-lua.register_("SetLargePageMode", SetLargePageMode);
+    lua.register_var("AllocTopDown", AllocTopDown);             // Allocate large memory blocks in BigAlloc() starting from memory top
 
-std::function<void (std::string, int, std::string, std::string, luabridge::LuaRef, luabridge::LuaRef)> ModifyOption_  =
-    boost::bind (ModifyOption, ref(options), _1, _2, _3, _4, _5, _6);
-lua.register_("ModifyOption", ModifyOption_);
+    std::function<void (std::string)> SetLargePageMode = [&] (std::string mode) {
+             if (mode=="DEFAULT")  DefaultLargePageMode = DEFAULT;
+        else if (mode=="FORCE")    DefaultLargePageMode = FORCE;
+        else if (mode=="DISABLE")  DefaultLargePageMode = DISABLE;
+        else if (mode=="TRY")      DefaultLargePageMode = TRY;
+        else if (mode=="MALLOC")   DefaultLargePageMode = MALLOC;
+    };
+    lua.register_("SetLargePageMode", SetLargePageMode);        // Set large page mode to one of: "DEFAULT", "TRY", "FORCE", "DISABLE", "MALLOC"
 
-std::function<LongMemSize (const char*, const char*, LongMemSize param)> CompressionService_  =
-    [](const char* method, const char* what, LongMemSize param)  {return CompressionService((char*)method, (char*)what, param);};
-lua.register_("CompressionService", CompressionService_);
+    std::function<void (std::string, int, std::string, std::string, luabridge::LuaRef, luabridge::LuaRef)> ModifyOption_  =
+        boost::bind (ModifyOption, ref(options), _1, _2, _3, _4, _5, _6);
+    lua.register_("ModifyOption", ModifyOption_);               // Add/remove/modify option named `name` in the `options` list
 
-std::function<std::string (const char*, const char*, LongMemSize param)> CompressionModify_  =
-    [](const char* method, const char *what, LongMemSize param)  {return CompressionModify(method, what, param);};
-lua.register_("CompressionModify", CompressionModify_);
+    std::function<LongMemSize (const char*, const char*, LongMemSize param)> CompressionService_  =
+        [](const char* method, const char* what, LongMemSize param)  {return CompressionService((char*)method, (char*)what, param);};
+    lua.register_("CompressionService", CompressionService_);   // Запросить сервис what:param метода сжатия method
+
+    std::function<std::string (const char*, const char*, LongMemSize param)> CompressionModify_  =
+        [](const char* method, const char *what, LongMemSize param)  {return CompressionModify(method, what, param);};
+    lua.register_("CompressionModify", CompressionModify_);     // Использовать сервис what:param для модификации метода сжатия method
+
+    lua.register_("FA_VERSION",                 std::function<const char*()> ([]{return FA_VERSION;}));     // Версия программы
+    lua.register_("GetCpuThreads",              GetProcessorsCount);            // Общее количество процессоров (точнее, физических ядер, а ещё точнее - потоков выполнения) в системе. Используется для определения того, сколько "тяжёлых" вычислительных потоков целесообразно запустить в программе
+    lua.register_("GetPhysicalMemory",          GetPhysicalMemory);             // Объём свободной физической памяти компьютера
+    lua.register_("GetAvailablePhysicalMemory", GetAvailablePhysicalMemory);    // Объём физической памяти компьютера
+    lua.register_("GetGlobalTime",              GetGlobalTime);                 // Returns number of wall-clock seconds since some moment
+    lua.register_("GetCPUTime",                 GetCPUTime);                    // Returns number of seconds spent in this process
 ```
