@@ -1,4 +1,4 @@
-[Lua code](Lua code)
+[Extending FA with Lua](Lua code)
 
 FA 0.11
 - [Release notes](FA 0.11 release notes)
