@@ -80,6 +80,81 @@ CRC_ONLY_COMPRESSION = "crc"
 
 
 --[[ **********************************************************************************************************************************
+*** Handling compression groups *******************************************************************************************************
+*************************************************************************************************************************************]]
+-- Pass each compression group through filter_f(compression_method, group_name).
+-- The first returned value, if not nil, assigned back to the compression method.
+-- The second returned value, if not nil, assigned back to the group name.
+-- Finally, groups having empty compression method are completely removed.
+function MapCompressionGroups (filter_f, ...)
+    local cmethods, cgroups = command.compression_methods, command.compression_groups
+    cgroups[1] = '$default'
+
+    -- Filter method/group through filter_f, removing groups whose compression method became empty
+    local m,g = {},{}
+    for i in ipairs(cgroups) do
+        local method, group  = filter_f (cmethods[i], cgroups[i], ...)
+        if method ~= '' then
+            table.insert (m, method or cmethods[i])
+            table.insert (g, group  or cgroups[i])
+        end
+    end
+
+    g[1] = ''
+    command.compression_methods, command.compression_groups = m, g
+end
+
+-- Remove compression groups satisfying `predicate_f`.
+-- Alternatively, `predicate_f` may be just a string with name of group to remove.
+function RemoveCompressionGroups (predicate_f, ...)
+    if type(predicate_f)=='string' then
+        local removed_group = predicate_f
+        predicate_f = function(method,group) return group==removed_group end
+    end
+    local function filter_f (method, group, ...)
+        return (predicate_f(method,group,...) and '' or nil)
+    end
+    MapCompressionGroups (filter_f, ...)
+end
+
+-- Add new compression group
+function AddCompressionGroup (method, group)
+    local g,m = command.compression_groups, command.compression_methods
+    table.insert (g, group)
+    table.insert (m, method)
+    command.compression_groups, command.compression_methods = g, m
+end
+
+
+-- Map each compressor in the `method` through `filter_f`, removing empty strings from result.
+-- Nil returned from `filter_f` keeps the compressor intact.
+function map_compressors (method, filter_f, ...)
+    local cm = {}
+    for old_compressor in string.gmatch(method, '[^+]+') do
+        local name = get_compressor_name (old_compressor)
+        local new_compressor = filter_f (name, old_compressor, ...)
+        if new_compressor ~= '' then
+            table.insert(cm, new_compressor or old_compressor)
+        end
+    end
+    return join_method(cm)
+end
+
+-- Remove from `method` compressors satisfying `predicate_f`.
+-- Alternatively, `predicate_f` may be just a string with name of compressor to remove.
+function remove_compressors (method, predicate_f, ...)
+    if type(predicate_f)=='string' then
+        local removed_name = predicate_f
+        predicate_f = function(name) return name==removed_name end
+    end
+    local function filter_f (name, compressor, ...)
+        return (predicate_f(name,compressor,...) and '' or compressor)
+    end
+    return map_compressors (method, filter_f, ...)
+end
+
+
+--[[ **********************************************************************************************************************************
 *** Event handling machinery **********************************************************************************************************
 *************************************************************************************************************************************]]
 for cmd in string.gmatch('ProgramStart ProgramDone CommandStart CommandDone ArchiveStart ArchiveDone Error Warning Option PostOption FileFilter', '%S+') do
