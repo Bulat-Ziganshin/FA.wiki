@@ -119,6 +119,7 @@ end
 
 -- Add new compression group
 function AddCompressionGroup (method, group)
+    RemoveCompressionGroups(group)
     local g,m = command.compression_groups, command.compression_methods
     table.insert (g, group)
     table.insert (m, method)
