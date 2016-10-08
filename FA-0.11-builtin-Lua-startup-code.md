@@ -1,4 +1,4 @@
-This is the Lua startup code as included in FA 0.11. You can find actual version of this code by running `fa --print-config`.
+This is the Lua startup code as included in FA 0.11. You can print actual version of this code by executing `fa --print-config`.
 
 ```lua
 --[[ **********************************************************************************************************************************
@@ -87,7 +87,6 @@ for cmd in string.gmatch('ProgramStart ProgramDone CommandStart CommandDone Arch
 
     local function addEventHandler(handler)
         if type(handler)=='string' then
-            print(handler)
             handler,errmsg = load('local string_match, start_with, bnot, bor, bxor, band, btest = string.match, start_with, bit32.bnot, bit32.bor, bit32.bxor, bit32.band, bit32.btest; return ('..handler..')')
             if handler   then handler = handler()   else print(errmsg) end
         end
