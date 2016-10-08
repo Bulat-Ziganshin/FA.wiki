@@ -17,21 +17,28 @@ At last!!! 64-bit executables mean that you can use memory-hungry compression me
 FA added support for 64-bit CLS DLLs. "foo" compression method tries to load cls64-foo.dll and then cls-foo.dll in 64-bit executable, while in 32-bit executable it tries cls32-foo.dll and then cls-foo.dll.
 
 ### Deduplication
-With `-dup` option, full-archive deduplication is performed. It works like ZPAQ, but 1) much faster, 2) since archive updating isn't yet implemented, you cannot use it for incremental backups. The decompression uses Future-LZ algorithm previously developed for SREP - unlike ZPAQ, it doesn't need to reread data from disk during decompression, but needs more RAM to keep them. This means that on decompression, speed is guaranteed while memory usage is unpredictable, while ZPAQ is on opposite side.
+`-dup` option enables full-archive deduplication similar to ZPAQ: input data are split into fixed-size buffers (`--bufsize` option), each buffer split into content-defined chunks (`--chunk/--min-chunk` option specify average/minimum chunk size), duplicate chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and each buffer compressed with algorithm specified by `-m` options. FA doesn't try to compress deduplicated blocks whose order-0 entropy is >99% (threshold set by `--ratio` option, use `--ratio=100` to disable the check).
 
-Full-archive deduplication is useful alternative to REP filter. Usually, replacing REP with deduplication makes archive larger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds weren't affected. Unfortunately, memory required for decompression cannot be controlled, and isn't known until archive is created.
+And of course, files are sorted and split into groups according to arc.groups order, and compression algorithm for each block chosen based on the group name (\$text, \$bmp and so) - but, unlike usual mode, each buffer (as recombined after deduplication) compressed independently of other buffers. This opens (not yet implemented) possibility to decompress only subset of blocks when part of archive need to be extracted.
 
-In deduplication mode, input data are split into fixed-size buffers (`--bufsize` option), each buffer contents is split into chunks using ZPAQ algorithm (`--chunk/--min-chunk` options specify average/minimum chunk size), duplicate chunks are eliminated while remaining data are recombined into fixed-size buffers once again, and finally compressed with the selected algorithm.
-
-FA doesn't try to compress deduplicated data if order-0 entropy is >99%; `--ratio` option skips incompressible blocks.
--               --ratio=PERCENTS         automatically store blocks with order-0 entropy >PERCENTS% (99 by default)
-
-`--threads` option selects number of worker threads performing CPU-intensive deduplication and compression operations (default==number of CPU threads), `--io-threads` option specifies number of I/O threads.
+`--threads` option selects number of worker threads performing CPU-intensive deduplication and compression operations (default = number of CPU threads), each thread requires 2 buffers (for input and output data) of `--bufsize` bytes. Extra buffers for read-ahead may be specified by `--io-threads` option (defaults to 1), or by `--cache`.
 
 By default, chunks are deduplicated using very fast VMAC hashing algorithm, and these hashes aren't stored in the archive. `--save-sha-hashes` option employs SHA-256 hashes instead and stores them into archive. These hashes are then checked on extraction, ensuring data integrity. Even if archive contains SHA-256 hashes, you can disable their checking on extraction with `--no-check` option.
 
+Decompression of these archives uses Future-LZ algorithm previously developed for SREP - unlike ZPAQ, it keeps data for all future matches in memory, so it doesn't need to reread these data from disk, but requires more RAM. This means that on decompression, speed is guaranteed but memory usage is unpredictable, while ZPAQ is on opposite side.
+
+Compared to ZPAQ:
+- FA is much faster and produces more compact archives by not storing SHA hashes by default
+- Compression memory is limited, but decompression memory is unpredictable, usually about 10% of uncompressed size
+- FA can't update archives yet, so it cannot be used for incremental backups
+- FA selects compression algorithm for each buffer based on filenames (as specified in arc.groups), rather than data themself
+
+Full-archive deduplication may be also considered as alternative to the REP filter. Usually, replacing REP with deduplication makes archive bigger, but reduces memory required for decompression. In my experiment with compression of 4.7 GB, `-m4 -dup` produced archive 4% larger than `-m4`, but decompression memory was dropped from 735 to 179 MB, while compression and decompression speeds kept unchanged. Unfortunately, memory required for decompression cannot be controlled, and isn't known until archive is created.
+
+Using `-dup` and REP filter simultaneously is a bad idea, so shipped fa.ini includes [Lua code] section that removes REP from compression algos when `-dup` is enabled. You may disable this section as experiment. Consider this code as demo of using Lua to deal with compression method.
+
 ### ZSTD support
-FA incorporates ZSTD 1.1, and provided fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
+FA incorporates ZSTD 1.1, and shipped fa.ini replaces Tornado with ZSTD in -m1/m2 modes.
 
 Example of compression method with all parameters specified: `zstd:19:d4m:c1m:h4m:l16:b4:t64:s7`.
 
@@ -50,9 +57,9 @@ By default, compression level parameter is set to 1, and other parameters are se
 ### Lua programming
 Major new feature of FA is its [[Lua programmability|Lua code]].
 You can use Lua code to add/change/remove options, execute actions on operation start/finish, on warnings and errors,
-including analysis of operation being performed and option settings. FA automatically executes `[Lua code]` sections from your `fa.ini`.
+including sophosticated manipulations on compression methods, analysis of operation being performed and option settings. FA automatically executes `[Lua code]` sections from your `fa.ini`.
 
-Most of complex program options are already implemented by the built-in Lua code,
+Most of program options are already implemented by the built-in Lua code,
 and you can [[browse this code|FA 0.11 builtin Lua option definitions]] in order to learn how to add your own options. 
 
 [[`--filter` option|Lua-code#file-filtering]] allows to select files to process with arbitrary Lua predicate based on file name, type, size, time and attr.
@@ -66,4 +73,4 @@ Default option setting is equivalent to `--prefetch:1:256mb`, i.e. 1 thread pref
 
 Prefetching can be disabled with `--prefetch-` option.
 
-FA also includes the traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of the read-ahead cache.
+FA also includes traditional read-ahead cache, that can be controlled via options `--cache`, `--io-threads` and `--bufsize`. Essentially, `cache_size = num_io_threads * buffer_size`. So, if you are going to disable prefetching to OS cache, you may want to raise size of the read-ahead cache.
