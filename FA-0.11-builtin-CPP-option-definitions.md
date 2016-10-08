@@ -80,19 +80,3 @@ lua.register_var("save_sha_hashes", save_sha_hashes);
 lua.register_var("print_config",    print_config);
 lua.register_var("profiler",        profiler);
 ```
-
-<a name="services"/>
-### C++ services provided to Lua scripts
-```c++
-std::function<void (std::string, int, std::string, std::string, luabridge::LuaRef, luabridge::LuaRef)> ModifyOption_  =
-    boost::bind (ModifyOption, ref(options), _1, _2, _3, _4, _5, _6);
-lua.register_("ModifyOption", ModifyOption_);               // Add/remove/modify option named `name` in the `options` list
-
-std::function<LongMemSize (const char*, const char*, LongMemSize param)> CompressionService_  =
-    [](const char* method, const char* what, LongMemSize param)  {return CompressionService((char*)method, (char*)what, param);};
-lua.register_("CompressionService", CompressionService_);   // Запросить сервис what:param метода сжатия method
-
-std::function<std::string (const char*, const char*, LongMemSize param)> CompressionModify_  =
-    [](const char* method, const char *what, LongMemSize param)  {return CompressionModify(method, what, param);};
-lua.register_("CompressionModify", CompressionModify_);     // Использовать сервис what:param для модификации метода сжатия method
-```
