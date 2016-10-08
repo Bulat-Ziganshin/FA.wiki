@@ -53,7 +53,7 @@ Services provided by C++ code:
 * GetGlobalTime() returns wall-clock time in seconds since some moment
 * GetCpuTime() returns number of seconds spent in this process
 * SetLargePageMode(mode) sets the large page mode to one of: "DEFAULT", "TRY", "FORCE", "DISABLE", "MALLOC"
-* AllocTopDown is a boolean variable, true = allocate large memory blocks in BigAlloc() starting from memory top
+* command.AllocTopDown is a boolean variable, true = allocate large memory blocks in BigAlloc() starting from memory top
 
 
 <a name="compression-method"/>
