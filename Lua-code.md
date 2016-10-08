@@ -95,6 +95,7 @@ Getter methods return a number representing some size in bytes:
 * `GetBlockSize(method)` - block size, i.e. how much data is meaningful to place in the single solid block (for BlockSorting algorithms and my LZP/Dict implementations)
 * `GetAlgoMem(method)` - "characteristic" memory size of algorithm (used only for displaying to user)
 * `GetMaxCompressedSize(method,input_size)` - maximum possible compressed size for given `input_size` when using this `method`. Note that result may depend on method settings, f.e. results for `tor:1` and `tor:5` will be different.
+* `CompressionService(method, service, param=0)` - generic function requesting info about the compression method, see `doit()` implementations for possible `service` values; the result is always numeric, f.e. `CompressionService("aes", "encryption?")` returns 1. If `method` doesn't implement the requested `service`, FREEARC_ERRCODE_NOT_IMPLEMENTED == -8 will be returned.
 
 Setter methods return string with modified method:
 * `SetDictionary(method,BYTES)` - set method dictionary
@@ -102,6 +103,7 @@ Setter methods return string with modified method:
 * `SetCompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for compression
 * `SetDecompressionMem(method,BYTES)` - modify method so that it uses given amount of RAM for extraction. It may be used on extraction since it modifies method without losing compatibility with compressed data. This setter can only reduce number of additional threads and buffers used for decompression. Current implementation can reduce `4x4` and `grzip` settings up to `:t1:i0`, but can't modify any other compression methods.
 * `SetMinDecompressionMem(method,BYTES)` - modify method so that it can be extracted using given amount of RAM, possibly with limited speed (i.e. using `:t1:i0` setting for `4x4` and `grzip`). It should be used only on compression stage since it can return method incompatible with original. This function can reduce dictionary, block size and so on.
+* `CompressionModify(method, service, param)` - generic function for modification of compression method, see `doit()` implementations for possible `service` values. The `method` will return unchanged if it doesn't implement the requested `service`.
 
 If some concept (i.e. dictionary or block size) isn't supported by given algorithm, getter methods will return 0, and setter methods will return original method. Note that setters can modify method string since it always goes through the parsing and pretty-printing transfromations.
 
