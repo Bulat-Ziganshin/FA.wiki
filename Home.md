@@ -1,6 +1,6 @@
 [Extending FA with Lua](Lua code)
 
-FA 0.11
+FA 0.11: Oct 08, 2016
 - [Release notes](FA 0.11 release notes)
 - [Help screen](FA 0.11 help screen)
 - [Builtin Lua startup code](FA 0.11 builtin Lua startup code)
