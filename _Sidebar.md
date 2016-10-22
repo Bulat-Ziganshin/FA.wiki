@@ -1,5 +1,5 @@
 [Extending FA with Lua](Lua code)  
-[.arc archive format](.arc-archive-format)
+[FreeArc archive format](FreeArc-archive-format)
 
 <ul></ul>FA 0.11: Oct 08, 2016
 - [Release notes](FA 0.11 release notes)
