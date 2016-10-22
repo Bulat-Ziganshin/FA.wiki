@@ -10,14 +10,18 @@ Taking that all into account, I want to drop header/footer blocks and use only d
 
 Local descriptor blocks are still required for the same purposes as before - they carry information necessary to decompress/decrypt corresponding control block, and they carry signature so they can be found even in badly broken archive.
 
-Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then continue with decoding control block it describes and simultaneously decoding previous local descriptor (if any), pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
+Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then continue with decoding control block it describes and simultaneously decoding previous local descriptor (if any), pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may need to store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
 
 So, archive will start with FreeArc signature, then one or more solid block, then directory block and its local descriptor. And that's all - for most of archives. The single directory block will contain all the archive metainformation.
 
 
 ### Structure of control blocks
 
-Each field presence/type is indicated by bit field or small enum (2-3 bits) field.
+Each contol block carries some set of fields - predefined by the archive format or self-decribing custom ones. Existing FreeArc format has two errors - first, all predefined fields are mandatory. This means that old fields can't be dropped in favor on new ones. For example, FreeArc includes per-file CRC-32 field and even new program version, employing better hashing algorithm, should include CRC-32 for every file.
+
+The second error is support of self-decribing custom fields. It was included in initial archive fromat and was supported by earlier FreeArc versions. Each field started with variable-length signature and size sub-fields, allowing programs to use only fields they recognize and skip the rest. This is almost perfect extensible scheme, the problem is that there were no 3rd-party programs making their own FreeArc archives. And for archive format developed by a single organization, there is much simpler and less redundant approach - as new features are added to archive, corrresponding control block is just extended with new fields. Since decoder knows the decompressed size of control block, it can avoid attempts to read fields beyond the end of block. Finally, I dropped custom field support from decoder, replacing it with decoding of new fields. This means that older FreeArc versions will fail on archives created by latest ones.
+
+Each field presence/type is indicated by bit field.
 
 
 ### Local descriptor format
