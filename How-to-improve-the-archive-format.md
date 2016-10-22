@@ -12,7 +12,12 @@ Local descriptor blocks are still required for the same purposes as before - the
 
 Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then decoding control block it describes and simultaneously decoding previous local descriptor, pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
 
-So, archive will start with FreeArc signature, then one or more solid block, then directory block and its local descriptor. And that's all - for most of archives. The single directory block contains all the information about archive, each field presence/type is indicated by bit field or small enum (2-3 bits) field.
+So, archive will start with FreeArc signature, then one or more solid block, then directory block and its local descriptor. And that's all - for most of archives. The single directory block contains all the archive metainformation.
+
+
+### Structure of control blocks
+
+Each field presence/type is indicated by bit field or small enum (2-3 bits) field.
 
 
 ### Local descriptor format
