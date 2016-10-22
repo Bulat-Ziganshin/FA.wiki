@@ -1,4 +1,4 @@
-My thoughts about possible new FreeArc archive format are ambivalent. OTOH, i know how existing format can be improved. OTOH, existing fromat serves well enough, so there is no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes that are anyway unsupported by old FreeArc (such as deduplication), and start using it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects.
+My thoughts about possible new FreeArc archive format are ambivalent. OTOH, i know how existing format can be improved. OTOH, existing fromat serves well enough, so there is no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes that are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects.
 
 ### No HEADER and FOOTER blocks
 
@@ -10,9 +10,9 @@ Taking that all into account, I want to drop header/footer blocks and use only d
 
 Local descriptor blocks are still required for the same purposes as before - they carry information necessary to decompress/decrypt corresponding control block, and they carry signature so they can be found even in badly broken archive.
 
-Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then decoding control block it describes and simultaneously decoding previous local descriptor, pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
+Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then continue with decoding control block it describes and simultaneously decoding previous local descriptor (if any), pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
 
-So, archive will start with FreeArc signature, then one or more solid block, then directory block and its local descriptor. And that's all - for most of archives. The single directory block contains all the archive metainformation.
+So, archive will start with FreeArc signature, then one or more solid block, then directory block and its local descriptor. And that's all - for most of archives. The single directory block will contain all the archive metainformation.
 
 
 ### Structure of control blocks
