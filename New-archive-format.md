@@ -10,4 +10,9 @@ Taking that all into account, I want to drop header/footer blocks and use only d
 
 Local descriptor blocks are still required for the same purposes as before - they carry information necessary to decompress/decrypt corresponding control block, and they carry signature so they can be found even in badly broken archive.
 
-Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then decoding control block it describes and simultaneously decoding previous local descriptor, pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature may be postponed for a long time.
+Instead of storing all control block descriptors in the footer block, we chain-link all control blocks via their local descriptors. So, archive open operation now should start with decoding of local descriptor at the end of archive, then decoding control block it describes and simultaneously decoding previous local descriptor, pointed by the current one. This means that control blocks may be read only successively, so archives with many control blocks may store their descriptors in the last directory block, but implementation of such feature can be postponed for a long time.
+
+
+### Bit fields
+
+Now we can talk about the local descriptor format. 
