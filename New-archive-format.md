@@ -27,6 +27,7 @@
 - original size
 - offset to previous local descriptor (from signature to signature)
 
+Most fields are optional, i.e. custom algorithms are encoded only when corresponding bit fields set to "custom", AES parameters - only for encryption algo == aes (custom encryption algos encode their params inside strings - as usual), original size - only when data are compressed (i.e. compression algo bit field != none) and "blocksize not encoded" flag is unset, offset - only when chain-linking flag is set. There is also special maximem-reduced descriptor form - with the block being inlined. It was optimized for storing small control blocks up to a few hundred bytes.
 
 <ul></ul>If inlining flag is enabled, then descriptor has the greatly reduced form:
 - signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
@@ -36,4 +37,4 @@
 - offset to previous local descriptor (from signature to signature)
 - block contents (not compressed nor encrypted)
 
-Total descriptor size (plus block size if inlined) should be no more than 4096 bytes. When inlined, total size should be no less than 12 bytes (i.e signature plus 8 bytes it verifies).
+Total descriptor size (plus block size if inlined) should be no more than 4096 bytes and no less than 12 bytes (i.e signature plus 8 bytes it verifies).
