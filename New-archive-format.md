@@ -1,4 +1,4 @@
-WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next. Don't yet cover advanced features:
+<ul></ul>WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next. Don't yet cover advanced features:
 - multi-volume archives
 - recovery blocks and volumes
 - multi-output compressors (like bcj2)
@@ -8,7 +8,7 @@ WIP describing my current vision of new archive format that may supersede .arc i
 
 ### Local descriptor
 
-Immediately follows the block it describes, saved in REVERSED byte order. Fields are:
+<ul></ul>Immediately follows the block it describes, saved in REVERSED byte order. Fields are:
 - signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
 - descriptor checksum (4 bytes)
 - block type and two flags (1 byte):
@@ -27,7 +27,8 @@ Immediately follows the block it describes, saved in REVERSED byte order. Fields
 - original size
 - offset to previous local descriptor (from signature to signature)
 
-If inlining flag is enabled, then descriptor has the greatly reduced form:
+
+<ul></ul>If inlining flag is enabled, then descriptor has the greatly reduced form:
 - signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
 - descriptor+block checksum (4 bytes)
 - block type and two flags (1 byte)
