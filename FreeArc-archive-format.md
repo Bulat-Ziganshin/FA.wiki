@@ -61,3 +61,8 @@ Then block contains:
 - archive commentary as array of arbitrary bytes (interpreted as UTF-8 for displaying)
 
 Since all control blocks are described in the footer, there is no need to find them using local descriptors (except for archivery recovery purposes). The only block that should be found by its local descriptor is the footer block itself. So, archive open starts with searching for local descriptor in the last 4096 bytes of archive, then the descriptor found used to decode footer block and information about all remaining blocks is extracted from the footer block.
+
+
+### Recovery block
+
+Deliberately left undescribed since its format as well as ECC algorithm (plain XOR) was a long time outdated. But it still has one exiting feature - when recovery block is added to archive, it's written after the usual footer block so the footer block can be recovered too. But after the recovery block, another footer block is written again, this time also including descriptor of the recovery block. So, archives with recovery info contains two copies of footer blocks. By default, last footer block is used, but if it's damaged, then recovery block may be used to recover the first copy.
