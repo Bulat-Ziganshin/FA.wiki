@@ -10,6 +10,7 @@ WIP describing my current vision of new archive format that may supersede .arc i
 
 Immediately follows the block it describes, saved in REVERSED byte order. Fields are:
 - signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
+- descriptor checksum (4 bytes)
 - block type and two flags (1 byte):
   - inline the described block (see below)
   - no more chain-linked blocks
@@ -24,3 +25,14 @@ Immediately follows the block it describes, saved in REVERSED byte order. Fields
 - AES salt/iv/checkcode as raw bytes
 - compressed size
 - original size
+- offset to previous local descriptor (from signature to signature)
+
+If inlining flag is enabled, then descriptor has the greatly reduced form:
+- signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
+- descriptor+block checksum (4 bytes)
+- block type and two flags (1 byte)
+- block size
+- offset to previous local descriptor (from signature to signature)
+- block contents (not compressed nor encrypted)
+
+Total descriptor size (plus block size if inlined) should be no more than 4096 bytes. When inlined, total size should be no less than 12 bytes (i.e signature plus 8 bytes it verifies).
