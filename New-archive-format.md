@@ -22,19 +22,19 @@
 - block checksum
 - custom compression algorithm
 - custom encryption algorithm
-- AES salt/iv/checkcode as raw bytes
+- AES 256-bit salt, 128-bit IV, 16-bit checkcode as raw bytes
 - compressed size
 - original size
 - offset to previous local descriptor (from signature to signature)
 
 <ul></ul>Most fields are optional:
 - custom algorithms are encoded only when corresponding bit fields set to "custom"
-- AES parameters - only for encryption algo == aes (custom encryption algos encode their params inside strings, as usual)
+- AES parameters - only for encryption algo == aes == aes-256/ctr (custom encryption algos encode their params inside strings, as usual)
 - original size - only when data are compressed (i.e. compression algo bit field != none) AND "blocksize not encoded" flag isn't set
 - offset - only when chain-linking flag is set
 
-<ul></ul>There is also special maximem-reduced descriptor form - with the block being inlined. It was optimized for storing small control blocks up to a few hundred bytes and includes only the following fields:
-- signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
+<ul></ul>There is also special maximum-reduced descriptor form - with the block being inlined. It was optimized for storing small control blocks up to a few hundred bytes and includes only the following fields:
+- signature
 - descriptor+block checksum (4 bytes)
 - block type and two flags (1 byte)
 - block size
@@ -42,3 +42,5 @@
 - block contents (not compressed nor encrypted)
 
 Entire descriptor size (plus block size if inlined) should be no more than 4096 bytes and no less than 12 bytes (i.e signature plus 8 bytes it verifies).
+
+So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures) + 4 bytes (descriptor signature) + 4 bytes (descriptor+block checksum) + 2 bytes (block type and size) = 18 bytes. Plus directory block and solid block contents. At last, minimum archive size should be smaller than rar (66 bytes) and 7z (91 bytes).
