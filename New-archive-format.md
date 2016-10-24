@@ -25,7 +25,7 @@ WIP describing my current vision of new archive format that may supersede .arc i
   - no more chain-linked blocks
 - bit fields (1 byte):
   - 4/8/16/32-byte block checksum
-  - compression algorithm: none/zstd/lzma/custom
+  - compression algorithm: none/zstd:1m/lzma:1m/custom
   - encryption algorithm: none/aes/custom
   - original blocksize is <128KB and not encoded here
 - block checksum
@@ -53,3 +53,20 @@ WIP describing my current vision of new archive format that may supersede .arc i
 Entire descriptor size (plus block size if inlined) should be no more than 4096 bytes and no less than 12 bytes (i.e signature plus 8 bytes it verifies).
 
 So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures) + 4 bytes (descriptor signature) + 4 bytes (descriptor+block checksum) + 2 bytes (block type and size) = 18 bytes. Plus directory block and solid block contents. At last, minimum archive size should be smaller than rar (66 bytes) and 7z (91 bytes).
+
+
+### Ex-directory block
+
+This block may contain any archive meta-information, individual fields/groups are enabled by flags. So far, we may have the following flags:
+- none/default/custom set of solid block description fields and file description fields
+- archive comment
+- SFX script
+- ECC settings
+- archive locked?
+
+Solid blocks are described by the following fields:
+- offset to start (relative to start of the control block)
+- compression algorithm
+- encryption algorithm
+- original size
+- compressed size
