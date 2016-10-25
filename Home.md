@@ -1,4 +1,4 @@
-- [WIP: Compression and encryption algorithms](Compression-and-encryption-algorithms)
+- [WIP: Compression algorithms](Compression-algorithms)
 - [Extending FA with Lua](Lua code)
 - [FreeArc archive format](FreeArc-archive-format)
   - [WIP: how to improve the archive format](How-to-improve-the-archive-format)
