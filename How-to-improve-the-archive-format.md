@@ -28,3 +28,28 @@ Each predefined field presence/type should be indicated by a corresponding bit f
 
 Local descriptor should start with a signature allowing to find the descriptor among raw data of broken archive. Usually, fixed 4-byte signatures are used, but my FAECC experience brings alternative approach - dynamic signature that is a function of first N bytes of the descriptor data. N should be fixed and set to the minimum possible descriptor size. This approach allows to find valid signatures by tracking rolling hash over N successive bytes through entire archive. This procedure is fast (f.e. updating rolling CRC/multiplicative hash is as fast as 1-2 CPU cycles/byte). I believe that in real files, computed signature has less chances to get too much repetitions, than the fixed one. Yet another beauty of this approach is that we may move descriptor's own checksum into the starting bytes, so checksums will recursively authenticate each other - signature verifies descriptor checksum, descriptor checksum verifies block checksum, and block checksum verifies all the metainformation (including file checksums, BTW).
 
+
+### Integer values representation
+
+<ul></ul>Some integer fields like CRC and date/time are better represented with fixed-width fields. But such fields as filesizes, solid/control block sizes, list lengths, should allow large range - up to 2^32..2^64, although most values are pretty small. We may choose among the following representations for such fields:
+- fixed-width, preferably the same width as elements of arrays used in the program for these data
+- fixed-width, transposed, i.e. first byte of each value, then second byte of each value and so on
+- variable-width with 7+1 encoding (high bit in every byte is "end of value" flag)
+- variable-width discriminated by first byte (0..127 - single byte value, 128..191 - two bytes..., 255 - 9 bytes)
+
+<ul></ul>We can compare these approaches by the following criteria:
+- decoding time (encoding time is rarely important)
+- size in uncompressed form
+- size in compressed form
+
+<ul></ul>Decoding time:
+- fixed width is fastest of course, even if it should be narrowed/widened during the decoding. It may be as fast as memcpy
+- transposed is a bit slower, but basically is a memcpy+byte shuffling
+- variable-width discriminated by first byte require two chained memory loads, i.e. 8 cycles/element. But it may run at ~2 cycles/element in multi-buffer mode
+- 7+1 encoding require to run a loop for each element, so we may expect 14+ cycles/element
+
+Uncompressed size - higher for fixed-width forms. Also, if we want to support reduced-width variations, actual field width should be encoded. The same for both fixed-width forms, and the same for both variable-width forms.
+
+Compressed size - looks pretty the same for all forms I tried, may be be a bit lower for transposed form (which I not tried).
+
+As net result, currently I prefer the discriminated form (which is already used in .arc and .7z).
