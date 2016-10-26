@@ -43,12 +43,12 @@ Local descriptor should start with a signature allowing to find the descriptor a
 - size in compressed form
 
 <ul></ul>Decoding time:
-- fixed width is fastest of course, even if it should be narrowed/widened during the decoding. It may be as fast as memcpy
-- transposed is a bit slower, but basically is a memcpy+byte shuffling
-- variable-width discriminated by first byte require two chained memory loads, i.e. 8 cycles/element. But it may run at ~2 cycles/element in multi-buffer mode
-- 7+1 encoding require to run a loop for each element, so we may expect 14+ cycles/element
+- fixed width is fastest of course, even if values should be extended/truncated during the decoding. It is as fast as load/store + possible SIMD pack or unpack operation
+- transposed is a bit slower, it is load/store + byte shuffling
+- variable-width discriminated by first byte require sequence of dependent memory loads, 2 loads/element i.e. 8 cycles/element. But it may run at ~2 cycles/element, if we can process multiple independent streams simultaneously
+- 7+1 encoding require to run a loop for each value, so we may expect 14+ cycles/element
 
-Uncompressed size - higher for fixed-width forms. Also, if we want to support reduced-width variations, actual field width should be encoded. The same for both fixed-width forms, and the same for both variable-width forms.
+Uncompressed size - the same for both fixed-size forms. Also, if we want to support reduced-width variations, actual field width should be encoded. The size for both variable-size forms is also the same, and lower than for fixed-size forms.
 
 Compressed size - looks pretty the same for all forms I tried, may be be a bit lower for transposed form (which I not tried).
 
