@@ -1,5 +1,12 @@
 My thoughts about possible new FreeArc archive format are ambivalent. OTOH, i know how existing format can be improved. OTOH, existing fromat serves well enough, so there are no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes which are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects.
 
+- [No HEADER and FOOTER blocks](#no-header-and-footer-blocks)
+- [Structure of control blocks](#structure-of-control-blocks)
+- [Local descriptor](#local-descriptor)
+- [Storing integer values](#storing-integer-values)
+- [Storing filenames](#storing-filenames)
+
+
 ### No HEADER and FOOTER blocks
 
 Existing archive format looks pretty complex. Header block, its descriptor, directory block, another descriptor, footer block and one more descriptor - six blocks is a minimum for any archive. This complicates archive creation and extraction code, and increases size of tiny archives. And to make things even worser, compression method is stored everywhere - the same string "storing" stored 5-6 times even in smallest archive! As a result, smallest FreeArc archive is 1.5-2 times larger than 7z/rar ones.
@@ -29,7 +36,7 @@ Each predefined field presence/type should be indicated by a corresponding bit f
 Local descriptor should start with a signature allowing to find the descriptor among raw data of broken archive. Usually, fixed 4-byte signatures are used, but my FAECC experience brings alternative approach - dynamic signature that is a function of first N bytes of the descriptor data. N should be fixed and set to the minimum possible descriptor size. This approach allows to find valid signatures by tracking rolling hash over N successive bytes through entire archive. This procedure is fast (f.e. updating rolling CRC/multiplicative hash is as fast as 1-2 CPU cycles/byte). I believe that in real files, computed signature has less chances to get too much repetitions, than the fixed one. Yet another beauty of this approach is that we may move descriptor's own checksum into the starting bytes, so checksums will recursively authenticate each other - signature verifies descriptor checksum, descriptor checksum verifies block checksum, and block checksum verifies all the metainformation (including file checksums, BTW).
 
 
-### Integer values representation
+### Storing integer values
 
 <ul></ul>Some integer fields like CRC and date/time are better represented with fixed-width fields. But such fields as filesizes, solid/control block sizes, list lengths, should allow large range - up to 2^32..2^64, although most values are pretty small. We may choose among the following representations for such fields:
 - fixed-width, preferably the same width as elements of arrays used in the program for these data
@@ -53,3 +60,14 @@ Uncompressed size - the same for both fixed-size forms. Also, if we want to supp
 Compressed size - looks pretty the same for all forms I tried, may be be a bit lower for transposed form (which I not tried).
 
 As net result, currently I prefer the discriminated form (which is already used in .arc and .7z).
+
+
+### Storing filenames
+
+Filename information takes more place than any other metainformation, making its efficient representation especially important. Moreover, unfortunate format may even seriously slow down archive operations. For example, 7z format stores full pathname for every file - and in combination with optimal lzma parsing used for directory compression, it may significantly slowdown archive update operations (in one of my real-world tests, directory compression taked 10% of total compression time).
+
+Existing FreeArc format goes one step further, storing each directory name only once, and storing the "directory number" for each file then. FA 0.11 gone one step more, storing "parent dir" for each file and marking as "virtual" entries used only to build the directory tree.
+
+Another improvement that reduced compressed directory size by 10%, was separate field for file extension. It was implemented only once as internal FreeArc experiment and never gone to public versions.
+
+It may be possible to store some dictionary of "spare parts" and construct each filename from one or more dictionary entries - at least on decoding phase it will be efficient, and on encoding phase it allows wide tradeoff between fast and tight encoding.
