@@ -14,7 +14,7 @@ WIP describing my current vision of new archive format that may supersede .arc i
 - incremental/deduplicated archives (a-la zpaq)
 - authenticated data
 
-Contents:
+<ul></ul>Contents:
 - [Local descriptor](#local-descriptor)
 - [Ex-directory block](#ex-directory-block)
   - [Solid blocks info](#solid-blocks-info)
