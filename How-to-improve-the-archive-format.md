@@ -5,6 +5,7 @@ My thoughts about possible new FreeArc archive format are ambivalent. OTOH, i kn
 - [Local descriptor](#local-descriptor)
 - [Storing integer values](#storing-integer-values)
 - [Storing filenames](#storing-filenames)
+- [Speed requirements](#speed-requirements)
 
 
 ### No HEADER and FOOTER blocks
@@ -71,3 +72,10 @@ Existing FreeArc format goes one step further, storing each directory name only 
 Another improvement that reduced compressed directory size by 10%, was separate field for file extension. It was implemented only once as internal FreeArc experiment and never gone to public versions.
 
 It may be possible to store some dictionary of "spare parts" and construct each filename from one or more dictionary entries - at least on decoding phase it will be efficient, and on encoding phase it allows wide tradeoff between fast and tight encoding.
+
+
+### Speed requirements
+
+Some operations on archive metainformation doesn't need to be fast. In particular, when new archive is created, time required just to open/close file being archived, is much higher than time required to add corresponding entry to the archive directory. OTOH, when archive is updated, it may be as fast as copying old data to the new archive file, and may be even faster - as writing new archive directory at the end of existing archive (in particular for ZPAQ-style incremental archives). So, we need to care only about speed of some operations, although I don't yet defined full set of such operations.
+
+Most important is the speed of "archive open", in particular the following operations - list/extract single file or small group of files from (huge) archive, or show archive root directory in some GUI (it may be even non-root directory if GUI supports favorite directories inside archives!). Ideally, it should have "instant" execution i.e. in 0.2-0.3 seconds even for huge archives (just imagine backup of my whole HDD containing 3 millions of files). OTOH, archive directory with 3 million files is about 150 MB long. ZSTD algorithm can decompress it in about 10^9 CPU cycles. So, decoding one directory entry in 100 cycles is enough to make this time negligible compared even to fastest decompression.
