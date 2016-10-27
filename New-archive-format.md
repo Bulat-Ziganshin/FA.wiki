@@ -1,5 +1,11 @@
 WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next.
 
+<ul></ul>Contents:
+- [Local descriptor](#local-descriptor)
+- [Ex-directory block](#ex-directory-block)
+  - [Solid blocks info](#solid-blocks-info)
+  - [File info](#file-info)
+
 <ul></ul>Goals:
 - extensible - allow adding new features in FA and by 3rd-party developers
 - compact - make smaller archives when standard compression/encryption algorithms are used and/or archive contains only a few files
@@ -13,12 +19,6 @@ WIP describing my current vision of new archive format that may supersede .arc i
 - interleaved solid blocks (a-la NanoZip)
 - incremental/deduplicated archives (a-la zpaq)
 - authenticated data
-
-<ul></ul>Contents:
-- [Local descriptor](#local-descriptor)
-- [Ex-directory block](#ex-directory-block)
-  - [Solid blocks info](#solid-blocks-info)
-  - [File info](#file-info)
 
 
 ## Local descriptor
