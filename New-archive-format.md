@@ -14,8 +14,14 @@ WIP describing my current vision of new archive format that may supersede .arc i
 - incremental/deduplicated archives (a-la zpaq)
 - authenticated data
 
+Contents:
+- [Local descriptor](#local-descriptor)
+- [Ex-directory block](#ex-directory-block)
+  - [Solid blocks info](#solid-blocks-info)
+  - [File info](#file-info)
 
-### Local descriptor
+
+## Local descriptor
 
 <ul></ul>Immediately follows the block it describes, saved in REVERSED byte order. Fields are:
 - signature: 4-byte checksum of the next 8 bytes (CRC-32c with "ArC\2" as starting value)
@@ -55,18 +61,31 @@ Entire descriptor size (plus block size if inlined) should be no more than 4096 
 So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures) + 4 bytes (descriptor signature) + 4 bytes (descriptor+block checksum) + 2 bytes (block type and size) = 18 bytes. Plus directory block and solid block contents. At last, minimum archive size should be smaller than rar (66 bytes) and 7z (91 bytes).
 
 
-### Ex-directory block
+## Ex-directory block
 
-This block may contain any archive meta-information, individual fields/groups are enabled by flags. So far, we may have the following flags:
+<ul></ul>This block may contain any archive meta-information, individual fields/groups are enabled by flags. So far, we may have the following flags:
 - none/default/custom set of solid block description fields and file description fields
 - archive comment
 - SFX script
 - ECC settings
 - archive locked?
 
-Solid blocks are described by the following fields:
+
+### Solid blocks info
+
+<ul></ul>Solid blocks are described by the following fields:
 - offset to start (relative to start of the control block)
 - compression algorithm
 - encryption algorithm
 - original size
 - compressed size
+
+<ul></ul>If compression algorithm has multiple outputs, it also needs a list of output blocks, where each record contains:
+- output number
+- block size
+
+When multiple solid blocks may be interleaved, their ouput can be described with the same list, but output number should be global among all solid blocks in this directory block. It's important to allow correct processing even when archiver know only subset of compression algorithms and therefore cannot determine by itself number of output blocks for some algorithms.
+
+
+### File info
+
