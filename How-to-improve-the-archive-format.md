@@ -1,10 +1,10 @@
-My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I know ways to improve the existing format. OTOH, this format serves good enough, so there are no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes which are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects.
-
+My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I know ways to improve the existing format. OTOH, this format serves good enough, so there are no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes which are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects:
 - [No HEADER and FOOTER blocks](#no-header-and-footer-blocks)
 - [Structure of control blocks](#structure-of-control-blocks)
 - [Local descriptor](#local-descriptor)
 - [Storing integer values](#storing-integer-values)
 - [Storing filenames](#storing-filenames)
+- [Field formats](#field-formats)
 - [Speed requirements](#speed-requirements)
 
 
@@ -74,13 +74,25 @@ Another improvement that reduced compressed directory size by 10%, was separate 
 It may be possible to store some dictionary of "spare parts" and construct each filename from one or more dictionary entries - at least on decoding phase it will be efficient, and on encoding phase it allows wide tradeoff between fast and tight encoding.
 
 
+### Field formats
+
+Shortcuts for describing field formats:
+- UINT1..UINT64 and SINT1..SINT64 - unsigned and signed integers with fixed number of bits
+- UINT and SINT - unsigned and signed integers with variable number of bytes
+- UTF8Z - UTF-8 encoded string terminated with zero byte
+- [Type] - optional value, whose presence determined by preceding boolean field
+- Type1|Type2|... - field, whose type selected by preceding bit field
+- {Type} - list of `Type` values, prefixed by count represented as UINT
+- {Type1,Type2..} - list of `Type1` values, followed by list of `Type2` values..., all lists have the same length represented as UINT and placed at the start
+
+
 ### Speed requirements
 
 Some operations on archive metainformation doesn't need to be fast. In particular, when new archive is created, time required just to open/close file being archived, is much higher than time required to add corresponding entry to the archive directory. OTOH, when archive is updated, it may be as fast as copying old data to the new archive file, and may be even faster - as writing new archive directory at the end of existing archive (in particular for ZPAQ-style incremental archives). So, we need to care only about speed of some operations, although I don't yet defined full set of such operations.
 
 Most important is the speed of "archive open", in particular the following operations - list/extract single file or small group of files from (huge) archive, or show archive root directory in some GUI (it may be even non-root directory if GUI supports favorite directories inside archives!). Ideally, it should have "instant" execution i.e. in 0.2-0.3 seconds even for huge archives (just imagine backup of my whole HDD containing 3 millions of files). OTOH, archive directory with 3 million files is about 150 MB long. ZSTD algorithm can decompress it in about 10^9 CPU cycles. So, decoding one directory entry in 100 cycles is enough to make this time negligible compared even to fastest decompression.
 
-Now let's analyze time required to decode one file entry. It includes:
+<ul></ul>Now let's analyze time required to decode one file entry. It includes:
 - several fixed-size fields, such as CRC/date. Each require ~1 CPU cycle/value, so these times are negligible.
 - several variable-size fields: filesize, parent dir number. Depending on encoding approach, they may need from 1 to ~16 cycles/value.
 - one or two string fields - basename and may be extension. Each string field will probably require 1-2 cycles/byte plus 14 cycles/value - and even less if SIMD and/or CMOV instructions are employed.
