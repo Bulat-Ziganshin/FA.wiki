@@ -1,7 +1,8 @@
-My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I know ways to improve the existing format. OTOH, this format serves good enough, so there are no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes which are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects:
-- [No HEADER and FOOTER blocks](#no-header-and-footer-blocks)
-- [Structure of control blocks](#structure-of-control-blocks)
-- [Local descriptor](#local-descriptor)
+- [Preface](#preface)
+- [Archive structure](#archive-structure)
+  - [No HEADER and FOOTER blocks](#no-header-and-footer-blocks)
+  - [Structure of control blocks](#structure-of-control-blocks)
+  - [Local descriptor](#local-descriptor)
 - [Field formats](#field-formats)
   - [Storing integer values](#storing-integer-values)
   - [Storing filenames](#storing-filenames)
@@ -9,6 +10,27 @@ My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I kn
   - [Solid blocks info](#solid-blocks-info)
 - [Speed requirements](#speed-requirements)
 
+# Preface
+
+My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I know ways to improve the existing format. OTOH, this format serves good enough, so there are no real reasons to replace it except for passion to perfectness. So, my current plan is to start replacement from modes which are anyway unsupported by old FreeArc (such as deduplication), and use it for all archives only much later when most users will already upgrade to newer FreeArc versions. That follows isn't yet description of new format, but a collection of notes about its various aspects.
+
+<ul></ul>Goals:
+- extensible - allow adding new features in FA and by 3rd-party developers
+- compact - make smaller archives when standard compression/encryption algorithms are used and/or archive contains only a few files
+- fast - allow encoding/decoding millions of files in a fraction of second
+- reliable - accompany everything with wide checksums, allow to restore badly broken archives
+
+<ul></ul>Advanced features that should be covered:
+- multi-volume archives
+- recovery blocks and volumes
+- multi-output compressors (like bcj2)
+- interleaved solid blocks (a-la NanoZip)
+- incremental/deduplicated archives (a-la zpaq)
+- authenticated data
+
+
+
+#Archive structure
 
 ### No HEADER and FOOTER blocks
 
@@ -41,7 +63,8 @@ Local descriptor should start with a signature allowing to find the descriptor a
 In general, local descriptor should provide information required to decode corresponding control block and find preceding local descriptor. But when control block isn't compressed/encrypted, we can omit these fields and indicate that with flags in descriptor header. Uncompressed+unencrypted control block can be "inlined" into its descriptor, so the single checksum will cover descriptor+block data. It's even possible to drop offset to preceding control block since directory block allows to compute this offset in most cases.
 
 
-### Field formats
+
+# Field formats
 
 Shortcuts for describing field formats:
 - UINT1..UINT64 and SINT1..SINT64 - unsigned and signed integers with fixed number of bits
@@ -106,7 +129,8 @@ All encryption algorithms currently employed or planned for FreeArc are [[block 
 Existing FreeArc format supports only compression methods with single output, so entire solid block layout can be decribed with the single number - compressed size.
 
 
-### Speed requirements
+
+# Speed requirements
 
 Some operations on archive metainformation doesn't need to be fast. In particular, when new archive is created, time required just to open/close file being archived, is much higher than time required to add corresponding entry to the archive directory. OTOH, when archive is updated, it may be as fast as copying old data to the new archive file, and may be even faster - as writing new archive directory at the end of existing archive (in particular for ZPAQ-style incremental archives). So, we need to care only about speed of some operations, although I don't yet defined full set of such operations.
 
