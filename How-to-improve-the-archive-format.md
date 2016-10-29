@@ -4,6 +4,7 @@ My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I kn
 - [Local descriptor](#local-descriptor)
 - [Storing integer values](#storing-integer-values)
 - [Storing filenames](#storing-filenames)
+- [Storing compression/encryption methods](#storing-compressionencryption-methods)
 - [Field formats](#field-formats)
 - [Speed requirements](#speed-requirements)
 
@@ -74,6 +75,13 @@ Existing FreeArc format goes one step further, storing each directory name only 
 Another improvement that reduced compressed directory size by 10%, was separate field for file extension. It was implemented only once as internal FreeArc experiment and never gone to public versions.
 
 It may be possible to store some dictionary of "spare parts" and construct each filename from one or more dictionary entries - at least on decoding phase it will be efficient, and on encoding phase it allows wide tradeoff between fast and tight encoding.
+
+
+### Storing compression/encryption methods
+
+7z format represents compression methods as variable-sized integers, plus fixed-sized fields describing method parameters, plus complex format describing connections between algorithms in single compression graph. OTOH, existing FreeArc format represents compression/encryption methods as strings, with parameters delimited by ":" and algorithms in compression chain combined by "+". Example: `rep:c512+tor:d1m:h2m`. This representation is easier to implement, but pretty inefficient.
+
+We can improve the FreeArc format by replacing popular method strings with shorter codes, probably non-ASCII ones. F.e. we can represent "+rep:" as chr(1), "+lzma:" as chr(2) and so on, dropping any superfluous "+" and ":" after decoding. In similar fashion, we can assign chr(128)..chr(255) to popular parameter packs of each algorithm, so "rep:256:c256+lzma:max:64m" may be encoded f.e. as "\1\128\2\128\140" - four times shorter. Of course, this idea may be justified only for very small solid/control blocks, so it can be rendered useless if we will find other ways to reduce overhead costs in these cases.
 
 
 ### Field formats
