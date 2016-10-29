@@ -1,9 +1,10 @@
 WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next.
 - [Local descriptor](#local-descriptor)
 - [Ex-directory block](#ex-directory-block)
-  - [Solid blocks info](#solid-blocks-info)
-  - [File info](#file-info)
-  - [Archive info](#archive-info)
+  - [solid blocks info](#solid-blocks-info)
+  - [file info](#file-info)
+  - [archive info](#archive-info)
+  - [custom fields](#custom-fields)
 
 
 ## Local descriptor
@@ -55,7 +56,7 @@ This block may contain any archive meta-information, individual fields/groups ar
 ### Solid blocks info
 
 <ul></ul>Header flags:
-- none/default/custom set of solid block description fields
+- default/custom set of solid block and file description fields
 
 <ul></ul>Solid blocks are described by the following fields:
 - offset to start (relative to start of the control block)
@@ -73,19 +74,28 @@ When multiple solid blocks may be interleaved, their output can be described wit
 
 ### File info
 
-<ul></ul>Header flags:
-- none/default/custom set of file description fields
-
+....
 
 ### Archive info
 
-<ul></ul>Header flags describing presence/archive property:
+<ul></ul>Header flags describing archive properties:
+- archive locked?
+
+<ul></ul>Header flags describing presence of:
 - archive comment
 - SFX script
 - ECC settings
-- archive locked?
 
-<ul></ul>Fields
+<ul></ul>Fields:
 - archive comment: {UINT8} interpreted as UTF-8 string for displaying purposes
 - SFX script: {UINT8} interpreted as UTF-8 string for displaying purposes
 - ECC settings: UTF8Z
+
+
+### Custom fields
+
+<ul></ul>Each custom field is represented by:
+- ID: UINT/UTF8Z?
+- data: {UINT8}
+
+Even if program can't recognize some field ID, it knows how to entirely skip it and go to processing of the next field. Record with ID=0/"" is reserved for "EOF" flag and doesn't include data. Further bytes (if any) can be interpreted only by future FA versions. Record with ID=0/"" isn't necessary, since end of control block is interpreted as end of custom fields.
