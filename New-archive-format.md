@@ -5,6 +5,7 @@ WIP describing my current vision of new archive format that may supersede .arc i
 - [Ex-directory block](#ex-directory-block)
   - [Solid blocks info](#solid-blocks-info)
   - [File info](#file-info)
+  - [Archive info](#archive-info)
 
 <ul></ul>Goals:
 - extensible - allow adding new features in FA and by 3rd-party developers
@@ -61,17 +62,16 @@ Entire descriptor size (plus block size if inlined) should be no more than 4096 
 So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures) + 4 bytes (descriptor signature) + 4 bytes (descriptor+block checksum) + 2 bytes (block type and size) = 18 bytes. Plus directory block and solid block contents. At last, minimum archive size should be smaller than rar (66 bytes) and 7z (91 bytes).
 
 
+
 ## Ex-directory block
 
-<ul></ul>This block may contain any archive meta-information, individual fields/groups are enabled by flags. So far, we may have the following flags:
-- none/default/custom set of solid block description fields and file description fields
-- archive comment
-- SFX script
-- ECC settings
-- archive locked?
+This block may contain any archive meta-information, individual fields/groups are enabled by flags. All flags are placed at the block header, but as a matter of сonvenience, we describe them in corresponding chapters.
 
 
 ### Solid blocks info
+
+<ul></ul>Header flags:
+- none/default/custom set of solid block description fields
 
 <ul></ul>Solid blocks are described by the following fields:
 - offset to start (relative to start of the control block)
@@ -84,8 +84,24 @@ So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures)
 - output number
 - block size
 
-When multiple solid blocks may be interleaved, their ouput can be described with the same list, but output number should be global among all solid blocks in this directory block. It's important to allow correct processing even when archiver know only subset of compression algorithms and therefore cannot determine by itself number of output blocks for some algorithms.
+When multiple solid blocks may be interleaved, their output can be described with the same list, but output number should be global among all solid blocks in this directory block. It's important to allow correct processing even when archiver know only subset of compression algorithms and therefore cannot determine by itself number of output blocks for some algorithms.
 
 
 ### File info
 
+<ul></ul>Header flags:
+- none/default/custom set of file description fields
+
+
+### Archive info
+
+<ul></ul>Header flags describing presence/archive property:
+- archive comment
+- SFX script
+- ECC settings
+- archive locked?
+
+<ul></ul>Fields
+- archive comment: {UINT8} interpreted as UTF-8 string for displaying purposes
+- SFX script: {UINT8} interpreted as UTF-8 string for displaying purposes
+- ECC settings: UTF8Z
