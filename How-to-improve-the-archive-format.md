@@ -2,10 +2,11 @@ My thoughts about possible new FreeArc archive format are ambivalent. OTOH, I kn
 - [No HEADER and FOOTER blocks](#no-header-and-footer-blocks)
 - [Structure of control blocks](#structure-of-control-blocks)
 - [Local descriptor](#local-descriptor)
-- [Storing integer values](#storing-integer-values)
-- [Storing filenames](#storing-filenames)
-- [Storing compression/encryption methods](#storing-compressionencryption-methods)
 - [Field formats](#field-formats)
+  - [Storing integer values](#storing-integer-values)
+  - [Storing filenames](#storing-filenames)
+  - [Storing compression/encryption methods](#storing-compressionencryption-methods)
+  - [Solid blocks info](#solid-blocks-info)
 - [Speed requirements](#speed-requirements)
 
 
@@ -38,6 +39,18 @@ Each predefined field presence/type should be indicated by a corresponding bit f
 Local descriptor should start with a signature allowing to find the descriptor among raw data of broken archive. Usually, fixed 4-byte signatures are used, but my FAECC experience brings alternative approach - dynamic signature that is a function of first N bytes of the descriptor data. N should be fixed and set to the minimum possible descriptor size. This approach allows to find valid signatures by tracking rolling hash over N successive bytes through entire archive. This procedure is fast (f.e. updating rolling CRC/multiplicative hash is as fast as 1-2 CPU cycles/byte). I believe that in real files, computed signature has less chances to get too much repetitions, than the fixed one. Yet another beauty of this approach is that we can move descriptor's own checksum into the starting bytes, so checksums will recursively authenticate each other - signature verifies descriptor checksum, which verifies block checksum, which verifies all the metainformation including file checksums.
 
 In general, local descriptor should provide information required to decode corresponding control block and find preceding local descriptor. But when control block isn't compressed/encrypted, we can omit these fields and indicate that with flags in descriptor header. Uncompressed+unencrypted control block can be "inlined" into its descriptor, so the single checksum will cover descriptor+block data. It's even possible to drop offset to preceding control block since directory block allows to compute this offset in most cases.
+
+
+### Field formats
+
+Shortcuts for describing field formats:
+- UINT1..UINT64 and SINT1..SINT64 - unsigned and signed integers with fixed number of bits
+- UINT and SINT - unsigned and signed integers with variable number of bytes
+- UTF8Z - UTF-8 encoded string terminated with zero byte
+- [Type] - optional value, whose presence determined by preceding boolean field
+- Type1|Type2|... - field, whose type selected by preceding bit field
+- {Type} - list of `Type` values, prefixed by count represented as UINT
+- {Type1,Type2..} - list of `Type1` values, followed by list of `Type2` values..., all lists have the same length represented as UINT and placed at the start
 
 
 ### Storing integer values
@@ -86,16 +99,9 @@ We can improve the FreeArc format by replacing popular method strings with short
 Multi-output methods such as BCJ2 may be represented by compression graph for each method output described like that: `bcj2(storing,lzma:1m,lzma:1m,rep+lzma:64m)`. Further going, we may choose single "main output" for every algorithm and describe its further compression in the usual way: `bcj2(storing,lzma:1m,lzma:1m)+rep+lzma:64m`. Moreover, each output may have default algo of further compression, employed when explicit specification is absent: `bcj2+rep+lzma:64m`. Since most multi-output methods has only one large output, dropping explicit compression method specification for other outputs will be insignificant. Alternative syntax is possible: f.e. `bcj2(storing|lzma:1m|lzma:1m)` or `bcj2(storing/lzma:1m/lzma:1m)`.
 
 
-### Field formats
+### Solid blocks info
 
-Shortcuts for describing field formats:
-- UINT1..UINT64 and SINT1..SINT64 - unsigned and signed integers with fixed number of bits
-- UINT and SINT - unsigned and signed integers with variable number of bytes
-- UTF8Z - UTF-8 encoded string terminated with zero byte
-- [Type] - optional value, whose presence determined by preceding boolean field
-- Type1|Type2|... - field, whose type selected by preceding bit field
-- {Type} - list of `Type` values, prefixed by count represented as UINT
-- {Type1,Type2..} - list of `Type1` values, followed by list of `Type2` values..., all lists have the same length represented as UINT and placed at the start
+Existing FreeArc format supports only compression methods with single output, so entire solid block layout can be decribed with the single number - compressed size.
 
 
 ### Speed requirements
