@@ -1,25 +1,9 @@
 WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next.
-
-<ul></ul>Contents:
 - [Local descriptor](#local-descriptor)
 - [Ex-directory block](#ex-directory-block)
   - [Solid blocks info](#solid-blocks-info)
   - [File info](#file-info)
   - [Archive info](#archive-info)
-
-<ul></ul>Goals:
-- extensible - allow adding new features in FA and by 3rd-party developers
-- compact - make smaller archives when standard compression/encryption algorithms are used and/or archive contains only a few files
-- fast - allow encoding/decoding millions of files in a fraction of second
-- reliable - accompany everything with wide checksums, allow to restore badly broken archives
-
-<ul></ul>Advanced features not yet covered:
-- multi-volume archives
-- recovery blocks and volumes
-- multi-output compressors (like bcj2)
-- interleaved solid blocks (a-la NanoZip)
-- incremental/deduplicated archives (a-la zpaq)
-- authenticated data
 
 
 ## Local descriptor
