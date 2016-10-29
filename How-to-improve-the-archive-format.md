@@ -126,7 +126,11 @@ All encryption algorithms currently employed or planned for FreeArc are [[block 
 
 ### Solid blocks info
 
-Existing FreeArc format supports only compression methods with single output, so entire solid block layout can be decribed with the single number - compressed size.
+Existing FreeArc format supports only compression methods with single output, so entire solid block layout can be described with the single number - compressed size. With multi-output compressors, solid block will consist of multiple interleaved streams, so we need to store somewhere the interleaving information.
+
+One possibility is to save outstream number and size at the start of each chunk, but it will require either to return back and overwrite old data (if we will chain-link each outstream separately), or skip other chunks searching for chunk of required outstream (if we will chain-link all outstreams together). This also means that each chunk has a few bytes overhead, so either input (in-memory) or output (on-disk) chunk size will be not a power of 2.
+
+Another possibility is to save this information in the directory block among other solid block info. This inflates directory block with information that we need only for extraction.
 
 
 
