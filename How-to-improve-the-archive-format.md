@@ -36,6 +36,8 @@ Each predefined field presence/type should be indicated by a corresponding bit f
 
 Local descriptor should start with a signature allowing to find the descriptor among raw data of broken archive. Usually, fixed 4-byte signatures are used, but my FAECC experience brings alternative approach - dynamic signature that is a function of first N bytes of the descriptor data. N should be fixed and set to the minimum possible descriptor size. This approach allows to find valid signatures by tracking rolling hash over N successive bytes through entire archive. This procedure is fast (f.e. updating rolling CRC/multiplicative hash is as fast as 1-2 CPU cycles/byte). I believe that in real files, computed signature has less chances to get too much repetitions, than the fixed one. Yet another beauty of this approach is that we can move descriptor's own checksum into the starting bytes, so checksums will recursively authenticate each other - signature verifies descriptor checksum, which verifies block checksum, which verifies all the metainformation including file checksums.
 
+In general, local descriptor should provide information required to decode corresponding control block and find preceding local descriptor. But when control block isn't compressed/encrypted, we can omit these fields and indicate that with flags in descriptor header. Uncompressed+unencrypted control block can be "inlined" into its descriptor, so the single checksum will cover descriptor+block data. It's even possible to drop offset to preceding control block since directory block allows to compute this offset in most cases.
+
 
 ### Storing integer values
 
