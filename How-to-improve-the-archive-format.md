@@ -132,6 +132,10 @@ One possibility is to save outstream number and size at the start of each chunk,
 
 Another possibility is to save this information in the directory block among other solid block info. This inflates directory block with information that we need only for extraction.
 
+Third option is to store this info in separate control blocks. The type or properties of the block would specify that it should be decoded onlyfor decompression (unlike directory block that should be decoded for listing files).
+
+F.e., if we limit chunk size to 64 KB, then each chunk header may be about 4 bytes (outstream number plus chunk size). For archive 1 TB long, this info will be 64 MB.
+
 
 
 # Speed requirements
