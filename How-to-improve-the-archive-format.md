@@ -134,7 +134,9 @@ Another possibility is to save this information in the directory block among oth
 
 Third option is to store this info in separate control blocks. The type or properties of the block would specify that it should be decoded onlyfor decompression (unlike directory block that should be decoded for listing files).
 
-F.e., if we limit chunk size to 64 KB, then each chunk header may be about 4 bytes (outstream number plus chunk size). For archive 1 TB long, this info will be 64 MB.
+F.e., if we limit chunk size to 64 KB, then each chunk header may be about 4 bytes (outstream number plus chunk size). For archive 1 TB long, this info will be 64 MB. Not much, but definitely more than storing the next read position for a dozen of outstreams.
+
+But that's not all. We can implement simultaneous compression of multiple solid blocks (like it already does NanoZip). In this case, chunks of multiple solid blocks will be interleaved. It can be handled in similar way as multiple outstreams for the single solid block, just outstream numbers should be global among all solid blocks interleaved.
 
 
 
