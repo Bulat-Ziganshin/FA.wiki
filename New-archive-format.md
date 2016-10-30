@@ -99,4 +99,6 @@ When multiple solid blocks may be interleaved, their output can be described wit
 - ID: UINT/UTF8Z?
 - data: {UINT8}
 
-Even if program can't recognize some field ID, it knows how to entirely skip it and go to processing of the next field. Record with ID=0/"" is reserved for "EOF" flag and doesn't include data. Further bytes (if any) can be interpreted only by future FA versions. Record with ID=0/"" isn't necessary, since end of control block is interpreted as end of custom fields.
+Even if program can't recognize some field ID, it knows how to entirely skip it and go to processing of the next field. Record with ID=0/"" is reserved for "EOF" flag and doesn't include data. Further bytes (if any) can be interpreted only by future FA versions. If there is no further data, record with ID=0/"" isn't necessary, since end of control block is interpreted as end of custom fields.
+
+To do: some way to specify fields mandatory for open/list/extract/update operations - if program can't recognize field ID, it should refuse to perfrom these operations. Plus bit flag(s) specifying whether to copy unknown records to new archive.
