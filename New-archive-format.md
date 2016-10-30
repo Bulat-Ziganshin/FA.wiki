@@ -1,9 +1,9 @@
 WIP describing my current vision of new archive format that may supersede .arc in future versions of FA'Next.
 - [Local descriptor](#local-descriptor)
 - [Ex-directory block](#ex-directory-block)
+  - [archive info](#archive-info)
   - [solid blocks info](#solid-blocks-info)
   - [file info](#file-info)
-  - [archive info](#archive-info)
   - [custom fields](#custom-fields)
 
 
@@ -52,11 +52,28 @@ So, the minimum archive size will be 2*4 bytes (initial/ending fixed signatures)
 
 This block may contain any archive meta-information, individual fields/groups are enabled by flags. All flags are placed at the block header, but as a matter of сonvenience, we describe them in corresponding chapters.
 
+<ul></ul>Header flags:
+- none/custom set of archive description fields
+- none/default/custom set of solid block and file description fields
+
+
+### Archive info
+
+<ul></ul>Header flags describing archive properties:
+- archive locked?
+
+<ul></ul>Header flags describing presence of:
+- archive comment
+- SFX script
+- ECC settings
+
+<ul></ul>Fields:
+- archive comment: {UINT8} interpreted as UTF-8 string for displaying purposes
+- SFX script: {UINT8} interpreted as UTF-8 string for displaying purposes
+- ECC settings: UTF8Z
+
 
 ### Solid blocks info
-
-<ul></ul>Header flags:
-- default/custom set of solid block and file description fields
 
 <ul></ul>Solid blocks are described by the following fields:
 - offset to start (relative to start of the control block)
@@ -75,22 +92,6 @@ When multiple solid blocks may be interleaved, their output can be described wit
 ### File info
 
 ....
-
-### Archive info
-
-<ul></ul>Header flags describing archive properties:
-- archive locked?
-
-<ul></ul>Header flags describing presence of:
-- archive comment
-- SFX script
-- ECC settings
-
-<ul></ul>Fields:
-- archive comment: {UINT8} interpreted as UTF-8 string for displaying purposes
-- SFX script: {UINT8} interpreted as UTF-8 string for displaying purposes
-- ECC settings: UTF8Z
-
 
 ### Custom fields
 
