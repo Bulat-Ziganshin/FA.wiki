@@ -3,6 +3,7 @@
 - [FreeArc archive format](FreeArc-archive-format)
   - [How to improve the archive format](How-to-improve-the-archive-format)
   - [WIP: new archive format](New-archive-format)
+  - [WIP: recovery record](Recovery-record)
 
 <ul></ul>FA 0.11: Oct 08, 2016
 - [Release notes](FA 0.11 release notes)
