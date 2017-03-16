@@ -1,4 +1,55 @@
 
+CELS расшифровывается как Compression/Encryption Library Standard (стандарт для библиотек сжатия/шифрования) и является улучшенной версией CLS.
+
+CELS - это одновременно стандартное API для таких библиотек (кодеков) и фреймворк, обеспечивающий коммуникацию между программами, которым требуется сжатие, шифрование, хеширование и другие сервисы, и кодеками, реализующими эти сервисы. CELS реализован на общем подмножестве ANSI C99 и C++98, и использует для коммуникации только C ABI, что делает его в высшей степени переносимым.
+
+
+## Архитектура
+
+CELS основан на идее предоставления фреймворком всех своих сервисов программе одной универсальной функцией `Cels()`, и аналогично - предоставления кодеком всех своих сервисов фреймворку одной-единственной функцией `CelsMain()`. Их определения:
+
+```C
+CelsResult Cels (const void* method, int service, void* inbuf, CelsNum insize, void* outbuf, CelsNum outsize, void* ud, CelsCallback* cb);
+CelsResult CelsMain (void* self, int service, void* inbuf, CelsNum insize, void* outbuf, CelsNum outsize, void* ud, CelsCallback* cb);
+
+typedef CelsResult CelsCallback (void* self, int service, void* inbuf, CelsNum insize, void* outbuf, CelsNum outsize, void* ud, CelsCallback* cb);
+typedef long long CelsResult, CelsNum;
+```
+
+Как видите, эти определения очень похожи и это не случайно - главная функциональность `Cels()` состоит в том, чтобы отыскать по аргументу `method` реализующий его кодек, и вызвать `CelsMain()` этого кодека, передав ему неизменными все остальные аргументы.
+
+Таким образом, интерпретация этих аргументов почти всецело определяется самим кодеком. `Service` - это запрашиваемая у кодека функция, от неё зависит интерпретация остальных аргументов. Обычно пара `(inbuf,insize)` используется для описания входного буфера/данных, `(outbuf,outsize)` - выходного буфера/данных, `cb/ud` - колбека и его первого аргумента.
+
+Колбек позволяет кодеку, в свою очередь, запросить какие-то сервисы у приложения (например, прочитать входные данные), и имеет точно такой же набор аргументов, включая колбек следующего уровня. Это позволяет строить сколь угодно сложные сценарии взаимодействия приложения и кодека, включая вложенные вызовы колбеков произвольной глубины.
+
+Количество аргументов у функций Cels/CelsMain/CelsCallback сделано достаточно большим для того, чтобы покрыть нужды 99% возможных сервисов. А немногим оставшимся можно передавать дополнительные данные либо как ответы на колбек, либо в структурах, адресуемых inbuf/outbuf.
+
+Мы можем подвести итоги: CELS это 1) небольшой коммуникационный фреймворк, умеющий загружать из DLL и регистрировать кодеки, и передавать каждое обращение к Cels() соответствующему кодеку и 2) основанный на нём конкретный API, поддерживаемый FreeArc, и позволяющий реализовать все возможности, доступные его внутренним кодекам. Надо ли говорить, что вы можете использовать фреймворк и API даже по отдельности.
+
+Интересно заметить, что приложения должны линковаться с `CELS.cpp`, поскольку в нём реализован фреймворк. В то же время кодекам этого не нужно - они не используют фреймворк, наоборот это фреймворк использует их, и в `CELS.cpp` нет никакой используемой ими функциональности. API же, который используют и те, и другие, целиком описан в `CELS.h`.
+
+Итак, что нам даёт "архитектура одной функции"? Ну, помимо того, что она снижает эффективность и затрудняет программирование.
+
+РАСШИРЯЕМОСТЬ: для добавления новой функции достаточно обновить лишь кодек и использующее его приложение. При этом никаких изменений в фреймворке и остальных кодеках/приложениях не требуется.
+
+СОВМЕСТИМОСТЬ: старые приложения можно использовать с новыми кодеками и наоборот. Более того, возможна "мозаичная совместимость" - когда каждый кодек/приложение реализует свой набор расширений и всё это работает вместе. Ключом к обеспечению совместимости явлется способность кодеков и приложений обрабатывать ответ CELS_ERROR_NOT_IMPLEMENTED и либо игнорировать его для опциональных сервисов, либо переключаться на использование более старого/простого сервиса.
+
+ПЕРЕНОСИМОСТЬ: для поддержки нового языка программирования, достаточно подключить в нём одну-единственную функцию `Cels()` и перевести на этот язык определения констант `CELS_*` из `CELS.h`. Вотысё! Опционально, можно создать высокоуровневый API, упрощающий создание приложений/кодеков на этом языке:
+
+- отдельные функции для каждого сервиса, реализующие проверку типов и подстановку нужных констант в вызовы `Cels()`. Большинство функций, описанных в этом документе, являются как раз частью такого биндинга для C/C++, включённого в сам CELS. Например, вызов `CelsCompress(method,ud,cb)` транслируется в `Cels(method,CELS_COMPRESS,0,0,0,0,ud,cb)`. Заметьте, что даже такой простой биндинг избавляет нас от основного недостатка "архитектуры одной функции" - неудобства вызова отдельных сервисов через общую функцию `Cels()`.
+
+- проверку значения, возвращаемого сервисами/колбеками, и замену CELS_ERROR_NOT_IMPLEMENTED либо на значение по умолчанию, либо на вызов другого сервиса. В нынешней поставке CELS есть одна пара функций такого рода, которые можно рассматривать как штатное расширение фреймворка, работающее только через официальный API, и не использующее детали реализации CELS - это функции `CelsCompressMem` и `CelsDecompressMem`, которые при отсутствии в кодеке поддержки (ра)сжатия в памяти эмулируют его через поточное (ра)сжатие.
+
+- возбуждение исключений при получении прочих кодов ошибок
+
+- использование нативных для языка лямбд вместо низкоуровневых колбеков
+
+- и наконец заключение всего API кодека/колбека в класс для наиболее удобного использования, подобно тому как это было сделано в CLS
+
+
+
+
+
 CELS stands for Compression/Encryption Library Standard and is an enhanced version of CLS.
 
 CELS is an API and framework that provides communication between applications requiring compression, encryption, hashing and other services, and codecs implementing these services. CELS is implemented in the common subset of ANSI C99 and C++98, and uses for communications only basic C ABI, making the framework highly portable.
@@ -94,7 +145,7 @@ The combination of two pointers (inbuf/outbuf), two long integers (insize/outsiz
 
 The use of single-function API, while having well-known drawbacks, provides some advantages:
 
-- Portability: in order to provide CELS binding for other language, it's enough to bind CelsLoad() and Cels() and translate CELS_* constant definitions from CELS.h to this language with a simple awk/sed script. This immediately makes all CELS services available to applications. CELS itself is written in the common subset of ANSI C99 and C++98, making it compatible with virtually every C/C++ compiler.
+- Portability: in order to provide CELS binding for other language, it's enough to bind CelsLoad() and Cels() and translate `CELS_*` constant definitions from CELS.h to this language with a simple awk/sed script. This immediately makes all CELS services available to applications. CELS itself is written in the common subset of ANSI C99 and C++98, making it compatible with virtually every C/C++ compiler.
 
 - Extensibility: despite the name, CELS doesn't provide any compression/encryption services. All it does - registers codecs and then dispatches Cels() calls to appropriate CelsMain() instances.
 
@@ -254,9 +305,9 @@ int main (int argc, char **argv)
 
 ### Mixed-mode compression
 
-CelsCompressMem() and CelsDecompressMem() functions also accept the userdata/callback pair as their last arguments. This serve two purposes - first, codec may use the callback to pass CELS_PROGRESS information, which is especially useful when compressing large buffers (see example in section WIP). Also, codec may invoke other, non-standard callbacks that application may support.
+CelsCompressMem() and CelsDecompressMem() functions also accept the userdata/callback pair as their last arguments. This serves two needs - first, codec may use the callback to pass CELS_PROGRESS information, which is especially useful when compressing large buffers (see example in section WIP). Also, codec may invoke other, non-standard callbacks that application may support.
 
-Moreover, CelsCompressMem()/CelsDecompressMem() can be called with inbuf==NULL and/or outbuf==NULL in which case codec should perform corresponding input/output via the callback. Note that CelsCompress()/CelsDecompress() are equivalent to CelsCompressMem()/CelsDecompressMem() with both buffers set to NULL, while later are flexible functions that support any combination of buffer/callback on input and output.
+Moreover, CelsCompressMem()/CelsDecompressMem() may be called with inbuf==NULL and/or outbuf==NULL in which case codec should perform corresponding input/output via the callback. Note that CelsCompress()/CelsDecompress() are equivalent to CelsCompressMem()/CelsDecompressMem() with both buffers set to NULL, while later are flexible functions that support any combination of buffer/callback on input and output.
 
 The following example compresses data from memory buffer to stdout:
 
@@ -292,7 +343,7 @@ The following functions returns modified method string:
 - CelsDisplay() returns method string prepared for display, with sensitive information like encryption keys removed
 - CelsPurify() returns method string prepared for storing in archive, with sensitive information and compression-specific parameters removed
 
-Modified method string is saved to buffer passed as the second parameter. The buffer should be CELS_MAX_METHOD_STRING_SIZE bytes long. You can use the same buffer for input and output method strings, it will remain unchanged if error code is returned.
+Modified method string is saved to buffer provided as the second parameter. The buffer should be CELS_MAX_METHOD_STRING_SIZE bytes long. You can use the same buffer for input and output method strings, it will remain unchanged if error code is returned.
 
 ```C
 #include <stdio.h>  // for printf
@@ -364,7 +415,7 @@ int main (int argc, char **argv)
 
 You can also modify compression methods with `CelsSet*` operations to change these parameters, f.e. reduce memory usage on low-end computers or select number of compression threads. Codec may set the requested parameter to a lower value than requested, but not to a higher one. Modified compression method is stored as string in the output buffer provided as the last function parameter. The buffer should be CELS_MAX_METHOD_STRING_SIZE bytes long, can be the same as input buffer, and will remain unchanged if error code is returned. Then you can use new method string to perform compression/decompression operations.
 
-There are also `CelsLimit*` operations that limit the corresponding parameter, i.e. it can be decreased but not increased. When a parameter wasn't changed, they return a canonical representation of input method.
+There are also `CelsLimit*` operations that limit the corresponding parameter, i.e. it can be decreased but not increased. When a parameter wasn't changed, they return a canonical representation of the input method.
 
 ```C
 #include <stdio.h>  // for printf
@@ -412,25 +463,33 @@ int main (int argc, char **argv)
 Note that if you have used the modified method string in compression operation, you should perform decompression with the same method string - there are no guarantees of compatibility between original and modified method. Operations that you can perform on method used for compression, prior to using it for decompression, are limited to CelsSetCelsSetDecompressionCpuLoad() and CelsSetDecompressionMem().
 
 
-#### The list of supported parameters
+#### Full list of supported parameters
 
-The list of supported parameters continues to extend, driven by the needs of the FreeArc compression suite. ATM, the API defines the following parameters:
+The list of supported parameters continues to grow, driven by the needs of the FreeArc compression suite. ATM, the API defines the following parameters:
 
-- `CelsGetCompressionMem(method)` returns amount of memory (in bytes) used for streaming compression by the `method`
-- `CelsGetDecompressionMem` returns memory used for streaming decompression
-- `CelsGetMinCompressionMem` returns minimum memory that may be used for streaming compression, based on the string returned by `CelsPurify` (which may omit some compression parameters, not important for performing the decompression)
-- `CelsGetMinDecompressionMem` returns minimum memory that required for streaming decompression of data compressed by the `method`
+- CompressionMem: amount of memory (in bytes) used for streaming compression by the `method`
+- DecompressionMem: memory used for streaming decompression
+- MinCompressionMem: minimum memory that may be used for streaming compression, based on the string provided by `CelsPurify` (which may omit some compression parameters, not important for performing the decompression)
+- MinDecompressionMem: minimum memory that may be required for streaming decompression of data compressed by the `method`
+- MinimalInputSize: minimal input size the `method` is optimized for, so for smaller input sizes method can be reduced without losing the compression ratio
+- Dictionary: dictionary size (for LZ and similar compressors)
+- Blocksize: block size (for compressors that split data into independent blocks, like BWT does)
+- CompressionCpuLoad: percents of CPU load during compression, where value of 100 = 1 hardware thread
+- DecompressionCpuLoad: percents of CPU load during decompression
 
-```C
-    size      = CelsGetMinimalInputSize("test");
-    dict      = CelsGetDictionary("test");
-    blocksize = CelsGetBlocksize("test");
-    cpu_load  = CelsGetCompressionCpuLoad("test");
-    cpu_load  = CelsGetDecompressionCpuLoad("test");
-```
+FreeArc employs operations, that query and modify generic method parameters, at three stages: compression, archive information, and decompression.
 
-to do:
-Compression method may report amount of memory required for compression/decompression, block size (for methods like bzip2), dictionary size (for LZ-based methods), number of threads they use and so on. Be prepared that these requests may return CELS_ERROR_NOT_IMPLEMENTED.
+At compression, `CelsLimitCompressionMem` used to fit algorithm into memory available. Similarly, `CelsLimitMinDecompressionMem` called to ensure that compression method will produce data that can be decompressed on computers with given memory. For example, it may reduce "lzma:1g" to "lzma:800m" to ensure that decompression is possible when 800 MB of RAM available.
+
+Usually we can predict input size (f.e. as sum of file sizes in the solid block), so we use `CelsLimitMinimalInputSize` to reduce algorithm, optimizing it for smaller input size. F.e., if we have 5 MB of input data, the "lzma:1g" will be reduced to "lzma:5m". OTOH, if algorithm is block-wise, i.e. splits input data into independently compressed blocks of fixed size, which is indicated by non-zero value of `CelsGetBlocksize`, FreeArc will split files into solid blocks of this size in order to speed up decompression of individual files.
+
+`CelsSetCompressionCpuLoad` employed to modify method to use all cores available, f.e. on CPU with 4 cores/8 threads the optimal value is 800. And finally, user can directly set up dictionary size of algorithm by using option `-md`.
+
+Once all these modifications were applied, the modified compression method is used for compression, while its `CelsDisplay()` version is displayed, among with CelsGetCompressionMem(), CelsGetDecompressionMem() and CelsGetMinDecompressionMem() results. The last two shows, correspondingly, memory required for fastest decompression on the current computer (in particular, running as much threads as hardware supports) and minimum memory that may be used for stripped-down decompression (in particular, running only one thread if this reduces memory usage).
+
+Decompression method string, returned by the `CelsPurify()`, is saved to an archive. Archive information command uses this string to display minimum memory that may be used to produce these compressed data (returned by `CelsGetMinCompressionMem`), and minimum/optimal memory required for these data decompression (again, CelsGetDecompressionMem() and CelsGetMinDecompressionMem()).
+
+On decompression stage, we can use only modifications that don't break compatibility with compressed data. Currently, they are limited to the two operations: `CelsSetDecompressionMem` modifies memory required for decompression (usually by reducing number of threads or switching to alternative slower algorithm), and `CelsSetDecompressionCpuLoad` directly changes number of decompression threads. Once modifications are done, we can use modified method string to start decompression and call `CelsGetDecompressionMem`/`CelsGetDecompressionCpuLoad` to query resulting method parameters.
 
 
 ### Low-level access to parsed method
