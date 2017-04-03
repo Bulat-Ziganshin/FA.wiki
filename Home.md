@@ -11,5 +11,3 @@ FA 0.11: Oct 08, 2016
 - [Builtin Lua startup code](FA-0.11-builtin-Lua-startup-code)
 - [Builtin Lua option definitions](FA-0.11-builtin-Lua-option-definitions)
 - [Builtin C++ option definitions](FA-0.11-builtin-CPP-option-definitions)
-
-All Wiki pages are editable. Please help me by fixing errors in the text.
