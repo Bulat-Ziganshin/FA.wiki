@@ -38,6 +38,7 @@ This is the C++ option definitions code as included in FA 0.11. The first column
 ```
 
 <a name="fields"/>
+
 ### `command.*` pseudofields providing read/write access to values of corresponding C++ options
 ```c++
 lua.register_var("cmd",             cmd);
