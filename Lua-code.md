@@ -15,6 +15,7 @@ FA contains builtin configuration file that you can display with `fa --print-con
 
 
 <a name="code"/>
+
 ## What you can do with Lua code
 
 Lua code provided in config file is executed at the program start, right after executing builtin Lua code, and has access to the following resources:
@@ -57,6 +58,7 @@ Services provided by C++ code:
 
 
 <a name="compression-method"/>
+
 ## Handling the compression method
 
 Compression method is encoded by two pseudo-fields of `command`:
@@ -113,6 +115,7 @@ These functions are enough to implement options -lc, -ld, -md, -mm, -ms. You can
 
 
 <a name="events"/>
+
 ## Registering event handlers
 
 Example of event handler registration:
@@ -149,6 +152,7 @@ end
 ```
 
 <a name="file-filtering"/>
+
 ## File filtering
 
 On compression operation, the program scans disk looking for files to compress. On extraction operation (as well as listing and testing), the program scans archive looking for files to extract. In both cases, all the files found (either on disk or in the archive) are checked against handlers registered for the `FileFilter` event - the file will be included in operation only if all handlers returned `true` for that file.
@@ -170,6 +174,7 @@ The builtin option `--filter`/`-f` allows to filter files with Lua code:
 
 
 <a name="options"/>
+
 ## Handling program options
 
 Part of options are defined in the C++ code and part in the builtin Lua code. You can define more options using Lua code in the config file. But irrespective of their origin, all options are placed in the single table with entries looking like that:
@@ -200,6 +205,7 @@ Here you can find [[names of C++ options|FA 0.11 builtin CPP option definitions]
 
 
 <a name="options-high-level"/>
+
 ### High-level way of option definition
 
 There are 3 ways to define new option: high-level, mid-level and low-level. Lower levels are more flexible, but less organized. It's recommended to define options at the highest level possible. High-level way to define/modify option is implemented by the function call:
@@ -228,6 +234,7 @@ Post-processing handler is the function called after processing all input option
 
 
 <a name="options-mid-level"/>
+
 ### Mid-level way of option definition
 
 Mid-level way to define/modify option is implemented by the function call:
@@ -265,6 +272,7 @@ So, high-level method is just a thin wrapper around mid-level one, adding above-
 
 
 <a name="options-low-level"/>
+
 ## Low-level way: handling Option and PostOption events
 
 The low-level way to define options is to handle `Option` and `PostOption` events directly. Going this way, you need first to add bare option description to the table:
@@ -304,6 +312,7 @@ The main drawback of low-level option handling is that option description, parse
 
 
 <a name="options-order"/>
+
 ## Parsing order
 
 Some options are overloaded, providing more than one parsing for the same option string. This overloading is resolved by checking all option parsers in the predefined order - the first parser that succeeds "steals" the option. If no parser accepted the option, the program displays error messages from them all:
@@ -330,6 +339,7 @@ The following example demonstrates options sorted according to this rule (only p
 
 
 <a name="options-parsing-algorithm"/>
+
 ### Parsing algorithm
 
 Option parser works by the following algorithm:
