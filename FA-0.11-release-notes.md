@@ -11,6 +11,7 @@ Other missing features can be seen from comparison of command/option sets. The r
 - [Prefetching](#prefetching)
 
 <a name="versions"/>
+
 ### 32 & 64 bit, Windows and Linux versions
 At last!!! 64-bit executables mean that you can use memory-hungry compression methods. In particular, LZMA now supports dictionaries up to 4000mb. Unfortunately, REP dictionary is still limited to 2 GB.
 
