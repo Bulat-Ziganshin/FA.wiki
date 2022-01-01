@@ -30,7 +30,7 @@ Extracting files from an archive:
 
 ### ProtoBuf implementation
 
-```
+```ProtoBuf
 syntax = "proto3";
 
 message Filter 
@@ -57,5 +57,8 @@ struct Filter
 
     uint has_size : 1 = 0;
     uint has_name : 1 = 0;
+
+    int serialize(void** buf, size_t* size);
+    int deserialize(void* buf, size_t size);
 }
 ```
