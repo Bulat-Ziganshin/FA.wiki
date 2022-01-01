@@ -1,8 +1,8 @@
 Two API sets:
-* fast API: low-level C++ API, usually consumed by static linking with freearc library
-* stable API: flexible parameters via ProtoBuf, may be consumed from DLL and other languages
+* Fast API: the actual C++ implementation, employing multiple function parameters, C structs, and C++ exceptions
+* Stable API: a thin layer over the fast API, marshaling most arguments/results/exceptions in ProtoBuf messages
 
-Stable API is a thin layer over the fast API, marshaling arguments and results between ProtoBuf messages and C structs or multiple function arguments. Semi-automatically derived from the fast API.
+Fast API isn't intended to be consumed directly, except for reaching maximum speed in some cases (custom filters, custom sort order, listing files). Instead, Stable API provides a stable, language-agnostic API that can be consumed by static or dynamic linking. It semi-automatically maps to the Stable API.
 
 
 Managing a database:
