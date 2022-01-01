@@ -20,9 +20,42 @@ Extracting files from an archive:
 * Extract(db, extraction_settings) - extract files listed in the database from the archive
 
 
-Implementation plan:
+### Implementation plan
 * Fast API is almost the existing one, except for the need to break the monolithic program_options structure into ~5 smaller structures with parameters of each specific operation
 * Stable API is mostly straightforward as far as we define those small structures via ProtoBuf
 * but the existing ProtoBuf implementations seem over-bloated, do we need N+1 one?
 * the remaining FreeArc'Next code is already mostly written in Lua, but we will still need to translate C++ remnants
 * the existing program driver should be modified to run Lua main and to allow loading FreeArcLib from DLL
+
+
+### ProtoBuf implementation
+
+```
+syntax = "proto3";
+
+message Filter 
+{
+    required int64 size = 1;   // default = 42
+    optional string name = 2;  // default = "DEFAULT NAME"
+    repeated int64 values = 3;
+    repeated string subnames = 4;
+}
+```
+
+may be translated into
+
+```C
+struct Filter
+{
+    int64_t size = 42;
+    char* name = "DEFAULT NAME";
+    int64_t* values = nullptr;
+    char** subnames = nullptr;
+
+    size_t num_values = 0;
+    size_t num_subnames = 0;
+
+    uint has_size : 1 = 0;
+    uint has_name : 1 = 0;
+}
+```
