@@ -3,7 +3,6 @@ Two API sets:
 * Stable API: a thin layer over the Fast API, marshaling most arguments/results/exceptions in ProtoBuf messages. It thus provides a stable, language-agnostic API that can be consumed by static or dynamic linking. It semi-automatically maps to the Fast API.
 
 
-
 Managing a database:
 * db = Create() - create an empty database.
 * Clear(db) - reset the database to an empty state.
@@ -20,3 +19,10 @@ Extracting files from an archive:
 * List(db, range) - list files in the given range
 * Extract(db, extraction_settings) - extract files listed in the database from the archive
 
+
+Implementation plan:
+* Fast API is almost the existing one, except for the need to break the monolithic program_options structure into ~5 smaller structures with parameters of each specific operation
+* Stable API is mostly straightforward as far as we define those small structures via ProtoBuf
+* but the existing ProtoBuf implementations seem over-bloated, do we need N+1 one?
+* the remaining FreeArc'Next code is already mostly written in Lua, but we will still need to translate C++ remnants
+* the existing program driver should be modified to run Lua main and to allow loading FreeArcLib from DLL
