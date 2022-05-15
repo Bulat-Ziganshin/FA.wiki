@@ -1,7 +1,30 @@
-Two API sets:
-* Fast API: the actual C++ implementation, employing multiple function parameters, C structs, and C++ exceptions. It isn't intended to be consumed directly, except for reaching maximum speed in some cases (custom filters, custom sort order, listing files).
-* Stable API: a thin layer over the Fast API, marshaling most arguments/results/exceptions in ProtoBuf messages. It thus provides a stable, language-agnostic API that can be consumed by static or dynamic linking. It semi-automatically maps to the Fast API.
+We can classify provided APIs by the level of micro-management:
+* [Command](#Command) - highest-level, executes an entire archiver command
+* [Operation](#Operation) - provides individual operations from which a command can be constructed
 
+
+## Command
+
+* executes an entire archiver command, i.e. its only effect is modification of disk files and/or some callback calls
+* has two arguments:
+  * Command{ cmd = "a", arcname = "a.arc", filenames = {"."}, cmethods = {"lzma"}....}
+    * ... i.e. all command parameters, established by processing of cmdline with config files
+  * Callback is called for UI/log, warnings/errors, file/method filtering and so on
+* returns almost nothing, probably only error code - all other information is passed back via Callback
+* thus has C ABI, even if unstable. Also, it looks pretty similar to 7z.dll API
+  * stable API requires only unpacking Command and packing Callback parameters
+* its execution creates, modifies and finally destroys FileDB object (see above)
+
+All modifications required to the current code:
+* move main() to the Lua side, so it parses options and then calls FreeArcCommand(Command,Callback)
+* make all C++ APIs, provided to Lua, global, i.e. independent of the C++ Program object
+  * well, inside Callback execution we may need some instance-specific info, calling back for it once again
+* modify Lua code to work with internal `command` variable before passing it to FreeArcCommand()
+* modify Callback API to make it language-agnostic (now, it depends on C++/Lua bridge facilities)
+  * we have a few message types, each having fixed set of parameters - this calls for a serialisation library, again
+
+
+## Operation
 
 Managing a database:
 * db = Create() - create an empty database.
@@ -20,10 +43,16 @@ Extracting files from an archive:
 * Extract(db, extraction_settings) - extract files listed in the database from the archive
 
 
-### Implementation plan
+# Fast vs Stable API
+Two API sets:
+* Fast API: the actual C++ implementation, employing multiple function parameters, C structs, and C++ exceptions. It isn't intended to be consumed directly, except for reaching maximum speed in some cases (custom filters, custom sort order, listing files).
+* Stable API: a thin layer over the Fast API, marshaling most arguments/results/exceptions in ProtoBuf messages. It thus provides a stable, language-agnostic API that can be consumed by static or dynamic linking. It semi-automatically maps to the Fast API.
+
+Notes:
 * Fast API is almost the existing one, except for the need to break the monolithic program_options structure into ~5 smaller structures with parameters of each specific operation
 * Stable API is mostly straightforward as far as we define those small structures via ProtoBuf
 * but the existing ProtoBuf implementations seem over-bloated, do we need N+1 one?
+* alternatives: Thrift, FlexBuffers/FlatBuffers
 * the remaining FreeArc'Next code is already mostly written in Lua, but we will still need to translate C++ remnants
 * the existing program driver should be modified to run Lua main and to allow loading FreeArcLib from DLL
 
