@@ -19,9 +19,14 @@ Call parameters:
 * Command* - all command parameters, established by processing of cmdline with config files
   * i.e. {char* cmd = "a"; char* arcname = "a.arc"; char** filenames = {"."}; char** cmethods = {"lzma"}...}
 * void* - passed to callback
-* int(*)(void*, int, message*) - callback called for UI/log, warnings/errors, file/method filtering and so on
+* `int(*)(void*, int, message*)` - callback called for UI/log, warnings/errors, file/method filtering and so on
   * int - message type
   * message is union of structures providing extra info depending on the message
+
+Portable proxy to FreearcCommand(), generated from FlatBuffers description of Command via FlatBuffers reflection:
+* declaration of C++ struct Command, including default values of fields
+* PortableFreearcCommand() decoding wire format of Command and then calling FreearcCommand()
+* Lua/Python/Ruby... code encoding Command{cmd,arcname...} object into the wire format and then calling PortableFreearcCommand()
 
 All modifications required to the current code:
 * move main() to the Lua side, so it parses options and then calls FreeArcCommand(Command,Callback)
