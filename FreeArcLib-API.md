@@ -5,15 +5,23 @@ We can classify provided APIs by the level of micro-management:
 
 ## Command
 
+FreearcCommand():
 * executes an entire archiver command, i.e. its only effect is modification of disk files and/or some callback calls
-* has two arguments:
-  * Command{ cmd = "a", arcname = "a.arc", filenames = {"."}, cmethods = {"lzma"}....}
-    * ... i.e. all command parameters, established by processing of cmdline with config files
-  * Callback is called for UI/log, warnings/errors, file/method filtering and so on
 * returns almost nothing, probably only error code - all other information is passed back via Callback
 * thus has C ABI, even if unstable. Also, it looks pretty similar to 7z.dll API
   * stable API requires only unpacking Command and packing Callback parameters
-* its execution creates, modifies and finally destroys FileDB object (see above)
+* its execution creates, modifies and finally destroys FileDB object (see [Operation](#Operation))
+
+Call parameters:
+* version = high<<16 + low
+  * high=0, incremented at incompatible API changes
+  * low = sizeof(Command), thus allowing to copy passed Command over inititalized actual Command structure that may contain extra fields at the end
+* Command* - all command parameters, established by processing of cmdline with config files
+  * i.e. {char* cmd = "a"; char* arcname = "a.arc"; char** filenames = {"."}; char** cmethods = {"lzma"}...}
+* void* - passed to callback
+* int(*)(void*, int, message*) - callback called for UI/log, warnings/errors, file/method filtering and so on
+  * int - message type
+  * message is union of structures providing extra info depending on the message
 
 All modifications required to the current code:
 * move main() to the Lua side, so it parses options and then calls FreeArcCommand(Command,Callback)
