@@ -2,28 +2,32 @@ We can classify provided APIs by the level of micro-management:
 * [Command](#Command) - highest-level, executes an entire archiver command
 * [Operation](#Operation) - provides individual operations from which a command can be constructed
 
+We also discuss:
+* [Fast vs Stable API](#fast-vs-stable-api) - internal and external API provided by the library
+* [ProtoBuf implementation](#protobuf-implementation) - sketch of ProtoBuf structure for the Command
+
 
 ## Command
 
 FreearcCommand():
-* executes an entire archiver command, i.e. its only effect is modification of disk files and/or some callback calls
+* executes an entire archiver command, i.e. its only effect is the modification of disk files and/or some callback calls
 * returns almost nothing, probably only error code - all other information is passed back via Callback
 * thus has C ABI, even if unstable. Also, it looks pretty similar to 7z.dll API
   * stable API requires only unpacking Command and packing Callback parameters
-* its execution creates, modifies and finally destroys FileDB object (see [Operation](#Operation))
+* its execution creates, modifies and finally destroys a FileDB object (see [Operation](#Operation))
 
 Call parameters:
 * version = high<<16 + low
   * high=0, incremented at incompatible API changes
-  * low = sizeof(Command), thus allowing to copy passed Command over inititalized actual Command structure that may contain extra fields at the end
-* Command* - all command parameters, established by processing of cmdline with config files
+  * low = sizeof(Command), thus allowing to copy passed Command over initialized actual Command structure that may contain extra fields at the end
+* Command* - all command parameters, established by the processing of cmdline with config files
   * i.e. {char* cmd = "a"; char* arcname = "a.arc"; char** filenames = {"."}; char** cmethods = {"lzma"}...}
 * void* - passed to callback
 * `int(*)(void*, int, message*)` - callback called for UI/log, warnings/errors, file/method filtering and so on
   * int - message type
-  * message is union of structures providing extra info depending on the message
+  * message is a union of structures providing extra info depending on the message
 
-Portable proxy to FreearcCommand(), generated from FlatBuffers description of Command via FlatBuffers reflection:
+Portable proxy to FreearcCommand(), generated from ProtoBuf description of Command via ProtoBuf reflection:
 * declaration of C++ struct Command, including default values of fields
 * PortableFreearcCommand() decoding wire format of Command and then calling FreearcCommand()
 * Lua/Python/Ruby... code encoding Command{cmd,arcname...} object into the wire format and then calling PortableFreearcCommand()
@@ -34,7 +38,7 @@ All modifications required to the current code:
   * well, inside Callback execution we may need some instance-specific info, calling back for it once again
 * modify Lua code to work with internal `command` variable before passing it to FreeArcCommand()
 * modify Callback API to make it language-agnostic (now, it depends on C++/Lua bridge facilities)
-  * we have a few message types, each having fixed set of parameters - this calls for a serialisation library, again
+  * we have a few message types, each having a fixed set of parameters - this calls for a serialization library, again
 
 
 ## Operation
@@ -45,13 +49,13 @@ Managing a database:
 * Close(db) - free memory occupied by the database.
 
 Adding files to an archive:
-* Scan(db, scan_settings) - scan disk according to the settings, adding found files to the database
+* Scan(db, scan_settings) - scan the disk according to the settings, adding found files to the database
 * Sort(db, sort_criteria) - sort files in the database
 * Add(db, compression_settings) - create an archive from the files in the database
 
 Extracting files from an archive:
 * ReadDir(db, readdir_settings) - read the archive directory, adding these files to the database
-* Size(db) - return number of files in the database
+* Size(db) - return the number of files in the database
 * List(db, range) - list files in the given range
 * Extract(db, extraction_settings) - extract files listed in the database from the archive
 
