@@ -15,6 +15,14 @@ We also discuss:
 * [Fast vs Stable API](#fast-vs-stable-api) - internal and external API provided by the library
 * [ProtoBuf implementation](#protobuf-implementation) - sketch of ProtoBuf structure for the Command
 
+The implementation plan:
+* Move main() to Lua side
+* Modify FreearcCommand() to use fields in the Command instead of global variables
+* Implement PortableFreearcCommand() that uses ProtoBuf for all parameters, including callbacks
+* Modify Lua main() code to work with internal Command and then call PortableFreearcCommand()
+* Further split FreearcCommand() into operations and provide ProtoBuf APIs to them
+* Provide ProtoBuf APIs to 7z.dll functions and combine Lua cmdline processing with 7z.dll archive processing
+
 
 ## Command
 
